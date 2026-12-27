@@ -99,6 +99,17 @@ class _SpinMakanState extends State<SpinMakan>
   }
 }
 
+const _warna = [
+  Color(0xFFE8833A),
+  Color(0xFF1C9C9C),
+  Color(0xFFD9405A),
+  Color(0xFF2F55D4),
+  Color(0xFF9B3F91),
+  Color(0xFF2E9E62),
+  Color(0xFFE5307F),
+  Color(0xFF1789C9),
+];
+
 class _Roda extends CustomPainter {
   const _Roda(this.menu);
   final List<String> menu;
@@ -114,7 +125,7 @@ class _Roda extends CustomPainter {
         -pi / 2 + i * irisan,
         irisan,
         true,
-        Paint()..color = i.isEven ? royal : navy,
+        Paint()..color = _warna[i % _warna.length],
       );
       canvas.save();
       canvas.translate(pusat.dx, pusat.dy);

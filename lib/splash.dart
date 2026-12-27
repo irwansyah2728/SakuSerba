@@ -43,7 +43,15 @@ class _SplashState extends State<Splash> with SingleTickerProviderStateMixin {
     );
     return Scaffold(
       backgroundColor: navy,
-      body: Center(
+      body: Container(
+        alignment: Alignment.center,
+        decoration: const BoxDecoration(
+          gradient: LinearGradient(
+            begin: Alignment.topLeft,
+            end: Alignment.bottomRight,
+            colors: [Color(0xFF23B5FF), Color(0xFF1537EB)],
+          ),
+        ),
         child: FadeTransition(
           opacity: masuk,
           child: ScaleTransition(
@@ -62,7 +70,7 @@ class _SplashState extends State<Splash> with SingleTickerProviderStateMixin {
                   ),
                 ),
                 const SizedBox(height: 4),
-                const Text('Serba ada di saku', style: TextStyle(color: emas)),
+                const Text('Serba ada di saku', style: TextStyle(color: Colors.white)),
               ],
             ),
           ),

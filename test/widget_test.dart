@@ -32,6 +32,6 @@ void main() {
     SharedPreferences.setMockInitialValues({});
     final setelan = Setelan(await SharedPreferences.getInstance());
     setelan.pindahMenu(0, 3);
-    expect(setelan.urutan, ['catatan', 'spin', 'sertifikat']);
+    expect(setelan.urutan.take(3), ['catatan', 'spin', 'sertifikat']);
   });
 }

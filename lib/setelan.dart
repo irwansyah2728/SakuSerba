@@ -14,7 +14,14 @@ const daftarWarna = [
 
 const daftarLogo = ['brand', '🚀', '🔥', '⚡', '🐱', '🎮', '🌙', '👑'];
 
-const menuAwal = ['sertifikat', 'catatan', 'spin'];
+const menuAwal = [
+  'sertifikat',
+  'catatan',
+  'spin',
+  'patungan',
+  'skor',
+  'tod',
+];
 
 class Setelan extends ChangeNotifier {
   Setelan(this.prefs);

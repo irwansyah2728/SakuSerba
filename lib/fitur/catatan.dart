@@ -13,6 +13,9 @@ class _CatatanState extends State<Catatan> {
   final input = TextEditingController();
   late final List<String> isi = widget.prefs.getStringList('catatan') ?? [];
 
+  String cari = '';
+  bool mencari = false;
+
   @override
   void dispose() {
     input.dispose();
@@ -31,8 +34,29 @@ class _CatatanState extends State<Catatan> {
 
   @override
   Widget build(BuildContext context) {
+    final tampil = [
+      for (var i = 0; i < isi.length; i++)
+        if (isi[i].toLowerCase().contains(cari.toLowerCase())) i,
+    ];
     return Scaffold(
-      appBar: AppBar(title: const Text('Catatan')),
+      appBar: AppBar(
+        title: mencari
+            ? TextField(
+                autofocus: true,
+                decoration: const InputDecoration(hintText: 'Cari catatan'),
+                onChanged: (v) => setState(() => cari = v),
+              )
+            : const Text('Catatan'),
+        actions: [
+          IconButton(
+            icon: Icon(mencari ? Icons.close_rounded : Icons.search_rounded),
+            onPressed: () => setState(() {
+              mencari = !mencari;
+              cari = '';
+            }),
+          ),
+        ],
+      ),
       body: SafeArea(
         child: Column(
           children: [
@@ -51,19 +75,20 @@ class _CatatanState extends State<Catatan> {
               ),
             ),
             Expanded(
-              child: isi.isEmpty
+              child: tampil.isEmpty
                   ? const Center(child: Text('Belum ada catatan'))
                   : ListView.separated(
                       padding: const EdgeInsets.all(20),
-                      itemCount: isi.length,
+                      itemCount: tampil.length,
                       separatorBuilder: (_, __) => const SizedBox(height: 10),
                       itemBuilder: (_, i) => Card(
                         child: ListTile(
-                          title: Text(isi[i]),
+                          leading: const Icon(Icons.description_rounded),
+                          title: Text(isi[tampil[i]]),
                           trailing: IconButton(
                             icon: const Icon(Icons.delete_outline_rounded),
                             onPressed: () {
-                              setState(() => isi.removeAt(i));
+                              setState(() => isi.removeAt(tampil[i]));
                               simpan();
                             },
                           ),

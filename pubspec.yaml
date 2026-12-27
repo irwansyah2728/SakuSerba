@@ -1,7 +1,7 @@
 name: saku_serba
 description: SakuSerba, aplikasi serbaguna.
 publish_to: 'none'
-version: 1.0.2+3
+version: 1.0.3+4
 
 environment:
   sdk: ^3.6.0
@@ -14,13 +14,14 @@ dependencies:
   http: ^1.2.0
   package_info_plus: '>=8.0.0'
   url_launcher: ^6.3.0
+  image_picker: ^1.1.0
   # printing 6 memakai material_ui, tidak cocok dengan flutter/material
   printing: '>=5.14.0 <6.0.0'
 
 dev_dependencies:
-  flutter_lints: ^6.0.0
   flutter_test:
     sdk: flutter
+  flutter_lints: ^6.0.0
 
 flutter:
   uses-material-design: true

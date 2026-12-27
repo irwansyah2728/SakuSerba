@@ -1,5 +1,6 @@
 Yang baru:
-- Tampilan baru dengan dashboard dan navigasi bawah
-- Splash screen dan ikon baru
-- Roda putar di Spin Makan
-- Notifikasi update otomatis
+- 4 template warna sertifikat
+- Tambah logo instansi dan tanda tangan
+- Fitur baru: Patungan, Papan Skor, Truth or Dare
+- Cari catatan
+- Roda spin lebih berwarna dan splash biru
