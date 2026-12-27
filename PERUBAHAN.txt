@@ -1,0 +1,14 @@
+SakuSerba v1.0.2: notif update lewat GitHub Releases
+
+Baru: lib/update.dart, rilis.ps1
+Diubah: lib/kerangka.dart, pubspec.yaml, build.ps1 (izin INTERNET)
+
+Sekali saja:
+  winget install --id GitHub.cli
+  (tutup lalu buka lagi PowerShell)
+  gh auth login
+
+Tiap rilis: naikkan version di pubspec.yaml, isi CATATAN_UPDATE.txt, lalu
+  powershell -ExecutionPolicy Bypass -File .\rilis.ps1
+
+Belum diuji oleh pembuat (tidak ada Flutter).

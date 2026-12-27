@@ -1,0 +1,45 @@
+import 'package:flutter/material.dart';
+import '../setelan.dart';
+import 'catatan.dart';
+import 'sertifikat.dart';
+import 'spin.dart';
+
+class Fitur {
+  const Fitur(this.judul, this.info, this.ikon, this.halaman);
+  final String judul;
+  final String info;
+  final IconData ikon;
+  final Widget Function(Setelan) halaman;
+}
+
+final daftarFitur = <String, Fitur>{
+  'sertifikat': Fitur(
+    'Sertifikat',
+    'Buat PDF massal',
+    Icons.workspace_premium_rounded,
+    (_) => const Sertifikat(),
+  ),
+  'catatan': Fitur(
+    'Catatan',
+    'Simpan ide dan tugas',
+    Icons.sticky_note_2_rounded,
+    (s) => Catatan(prefs: s.prefs),
+  ),
+  'spin': Fitur(
+    'Spin Makan',
+    'Bingung? Putar saja',
+    Icons.casino_rounded,
+    (_) => const SpinMakan(),
+  ),
+};
+
+/// Mencegah halaman terbuka dua kali kalau diketuk cepat.
+void bukaFitur(BuildContext context, Setelan setelan, String id) {
+  if (ModalRoute.of(context)?.isCurrent != true) return;
+  Navigator.push(
+    context,
+    MaterialPageRoute<void>(
+      builder: (_) => daftarFitur[id]!.halaman(setelan),
+    ),
+  );
+}

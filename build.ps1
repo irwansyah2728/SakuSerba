@@ -1,0 +1,38 @@
+# Jalankan di folder ini: powershell -ExecutionPolicy Bypass -File .\build.ps1
+function Cek { if ($LASTEXITCODE -ne 0) { Write-Host "Gagal, lihat pesan di atas atau laporan.txt."; exit 1 } }
+
+$v = ((Select-String '^version:' pubspec.yaml).Line -split '[ +]')[1]
+$font = "assets\fonts\PlusJakartaSans.ttf"
+if (-not (Test-Path $font)) {
+  [Net.ServicePointManager]::SecurityProtocol = [Net.SecurityProtocolType]::Tls12
+  $url = "https://raw.githubusercontent.com/google/fonts/main/ofl/plusjakartasans/PlusJakartaSans%5Bwght%5D.ttf"
+  try { Invoke-WebRequest -Uri $url -OutFile $font -UseBasicParsing -ErrorAction Stop }
+  catch { Write-Host "Font gagal diunduh. Cek internet, lalu ulangi."; exit 1 }
+}
+
+flutter create --project-name saku_serba --platforms android .
+Cek
+
+$g = "android\gradle.properties"
+if (-not (Select-String -Path $g -Pattern "kotlin.incremental" -Quiet)) {
+  Add-Content $g "`nkotlin.incremental=false"
+}
+$m = "android\app\src\main\AndroidManifest.xml"
+(Get-Content $m) -replace 'android:label="saku_serba"','android:label="SakuSerba"' | Set-Content $m
+if (-not (Select-String -Path $m -Pattern "android.permission.INTERNET" -Quiet)) {
+  (Get-Content $m) -replace '<application', "<uses-permission android:name=`"android.permission.INTERNET`"/>`n    <application" | Set-Content $m
+}
+
+"Laporan pengujian SakuSerba v$v" | Out-File laporan.txt
+flutter pub get | Tee-Object -FilePath laporan.txt -Append
+Cek
+flutter pub add dev:flutter_lints | Tee-Object -FilePath laporan.txt -Append
+Cek
+flutter analyze --no-fatal-infos | Tee-Object -FilePath laporan.txt -Append
+Cek
+flutter test | Tee-Object -FilePath laporan.txt -Append
+Cek
+flutter build apk --release | Tee-Object -FilePath laporan.txt -Append
+Cek
+Copy-Item build\app\outputs\flutter-apk\app-release.apk "SakuSerba-v$v.apk" -Force
+Write-Host "Selesai: SakuSerba-v$v.apk"

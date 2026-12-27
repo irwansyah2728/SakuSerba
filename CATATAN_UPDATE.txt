@@ -1,0 +1,5 @@
+Yang baru:
+- Tampilan baru dengan dashboard dan navigasi bawah
+- Splash screen dan ikon baru
+- Roda putar di Spin Makan
+- Notifikasi update otomatis
