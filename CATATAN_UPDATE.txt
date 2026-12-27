@@ -1,4 +1,5 @@
 Yang baru:
+- Update langsung di aplikasi, ada persennya
 - 4 template warna sertifikat
 - Tambah logo instansi dan tanda tangan
 - Fitur baru: Patungan, Papan Skor, Truth or Dare

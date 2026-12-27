@@ -22,6 +22,10 @@ $m = "android\app\src\main\AndroidManifest.xml"
 if (-not (Select-String -Path $m -Pattern "android.permission.INTERNET" -Quiet)) {
   (Get-Content $m) -replace '<application', "<uses-permission android:name=`"android.permission.INTERNET`"/>`n    <application" | Set-Content $m
 }
+if (-not (Select-String -Path $m -Pattern "REQUEST_INSTALL_PACKAGES" -Quiet)) {
+  (Get-Content $m) -replace '<application', "<uses-permission android:name=`"android.permission.REQUEST_INSTALL_PACKAGES`"/>`n    <application" | Set-Content $m
+}
+if (-not (Select-String -Path $m -Pattern "REQUEST_INSTALL_PACKAGES" -Quiet)) { Write-Host "Izin instal gagal ditambahkan."; exit 1 }
 
 "Laporan pengujian SakuSerba v$v" | Out-File laporan.txt
 flutter pub get | Tee-Object -FilePath laporan.txt -Append
