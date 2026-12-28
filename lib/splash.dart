@@ -1,7 +1,6 @@
 import 'package:flutter/material.dart';
 import 'kerangka.dart';
 import 'setelan.dart';
-import 'tema.dart';
 
 class Splash extends StatefulWidget {
   const Splash({super.key, required this.setelan});
@@ -12,9 +11,10 @@ class Splash extends StatefulWidget {
 }
 
 class _SplashState extends State<Splash> with SingleTickerProviderStateMixin {
+  static const judul = 'SakuSerba';
   late final AnimationController anim = AnimationController(
     vsync: this,
-    duration: const Duration(milliseconds: 1400),
+    duration: const Duration(milliseconds: 2400),
   );
 
   @override
@@ -24,7 +24,12 @@ class _SplashState extends State<Splash> with SingleTickerProviderStateMixin {
       if (!mounted) return;
       Navigator.pushReplacement(
         context,
-        MaterialPageRoute(builder: (_) => Kerangka(setelan: widget.setelan)),
+        PageRouteBuilder<void>(
+          transitionDuration: const Duration(milliseconds: 500),
+          pageBuilder: (_, __, ___) => Kerangka(setelan: widget.setelan),
+          transitionsBuilder: (_, a, __, child) =>
+              FadeTransition(opacity: a, child: child),
+        ),
       );
     });
   }
@@ -35,14 +40,14 @@ class _SplashState extends State<Splash> with SingleTickerProviderStateMixin {
     super.dispose();
   }
 
+  Animation<double> waktu(double awal, double akhir,
+          [Curve kurva = Curves.easeOut]) =>
+      CurvedAnimation(parent: anim, curve: Interval(awal, akhir, curve: kurva));
+
   @override
   Widget build(BuildContext context) {
-    final masuk = CurvedAnimation(
-      parent: anim,
-      curve: const Interval(0, 0.6, curve: Curves.easeOutCubic),
-    );
+    final logo = waktu(0, 0.5, Curves.elasticOut);
     return Scaffold(
-      backgroundColor: navy,
       body: Container(
         alignment: Alignment.center,
         decoration: const BoxDecoration(
@@ -52,28 +57,45 @@ class _SplashState extends State<Splash> with SingleTickerProviderStateMixin {
             colors: [Color(0xFF23B5FF), Color(0xFF1537EB)],
           ),
         ),
-        child: FadeTransition(
-          opacity: masuk,
-          child: ScaleTransition(
-            scale: Tween(begin: 0.8, end: 1.0).animate(masuk),
-            child: Column(
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            RotationTransition(
+              turns: Tween(begin: -0.25, end: 0.0)
+                  .animate(waktu(0, 0.45, Curves.easeOutBack)),
+              child: ScaleTransition(
+                scale: logo,
+                child:
+                    Image.asset('assets/logo.png', width: 140, height: 140),
+              ),
+            ),
+            const SizedBox(height: 20),
+            Row(
               mainAxisSize: MainAxisSize.min,
               children: [
-                Image.asset('assets/logo.png', width: 120, height: 120),
-                const SizedBox(height: 16),
-                const Text(
-                  'SakuSerba',
-                  style: TextStyle(
-                    color: Colors.white,
-                    fontSize: 28,
-                    fontWeight: FontWeight.w800,
+                for (var i = 0; i < judul.length; i++)
+                  FadeTransition(
+                    opacity: waktu(0.35 + i * 0.04, 0.5 + i * 0.04),
+                    child: Text(
+                      judul[i],
+                      style: const TextStyle(
+                        color: Colors.white,
+                        fontSize: 32,
+                        fontWeight: FontWeight.w800,
+                      ),
+                    ),
                   ),
-                ),
-                const SizedBox(height: 4),
-                const Text('Serba ada di saku', style: TextStyle(color: Colors.white)),
               ],
             ),
-          ),
+            const SizedBox(height: 6),
+            FadeTransition(
+              opacity: waktu(0.75, 0.95),
+              child: const Text(
+                'Serba ada di saku',
+                style: TextStyle(color: Colors.white),
+              ),
+            ),
+          ],
         ),
       ),
     );

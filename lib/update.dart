@@ -21,16 +21,41 @@ bool lebihBaru(String a, String b) {
   return false;
 }
 
-Future<void> cekUpdate(BuildContext context) async {
+Future<String?> versiTerbaru() async {
   try {
     final res = await http
         .get(Uri.parse(_rilis))
         .timeout(const Duration(seconds: 8));
-    if (res.statusCode != 200) return;
+    if (res.statusCode != 200) return null;
+    final data = jsonDecode(res.body) as Map<String, dynamic>;
+    return (data['tag_name'] as String).replaceFirst('v', '');
+  } catch (_) {
+    return null;
+  }
+}
+
+Future<void> cekUpdate(BuildContext context, {bool manual = false}) async {
+  final pesan = ScaffoldMessenger.maybeOf(context);
+  void kabari(String teks) {
+    if (manual) pesan?.showSnackBar(SnackBar(content: Text(teks)));
+  }
+
+  try {
+    final res = await http
+        .get(Uri.parse(_rilis))
+        .timeout(const Duration(seconds: 8));
+    if (res.statusCode != 200) {
+      kabari('Belum bisa cek update. Coba lagi nanti.');
+      return;
+    }
     final data = jsonDecode(res.body) as Map<String, dynamic>;
     final baru = (data['tag_name'] as String).replaceFirst('v', '');
     final info = await PackageInfo.fromPlatform();
-    if (!lebihBaru(baru, info.version) || !context.mounted) return;
+    if (!context.mounted) return;
+    if (!lebihBaru(baru, info.version)) {
+      kabari('Sudah versi terbaru.');
+      return;
+    }
     final apk = (data['assets'] as List).firstWhere(
         (a) => (a['name'] as String).endsWith('.apk'));
     await showDialog<void>(
@@ -44,7 +69,7 @@ Future<void> cekUpdate(BuildContext context) async {
       ),
     );
   } catch (_) {
-    // offline atau belum ada rilis: lewati
+    kabari('Gagal cek update. Periksa internet.');
   }
 }
 

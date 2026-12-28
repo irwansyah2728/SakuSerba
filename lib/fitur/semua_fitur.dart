@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import '../setelan.dart';
 import 'daftar_fitur.dart';
+import 'pengaturan.dart';
 
 class SemuaFitur extends StatelessWidget {
   const SemuaFitur({super.key, required this.setelan});
@@ -9,7 +10,16 @@ class SemuaFitur extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(title: const Text('Semua Fitur')),
+      appBar: AppBar(
+        title: const Text('Semua Fitur'),
+        actions: [
+          IconButton(
+            tooltip: 'Pengaturan',
+            icon: const Icon(Icons.settings_rounded),
+            onPressed: () => bukaPengaturan(context, setelan),
+          ),
+        ],
+      ),
       body: ListView(
         padding: const EdgeInsets.all(20),
         children: [

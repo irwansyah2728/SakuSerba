@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart';
 import 'fitur/beranda.dart';
-import 'fitur/pengaturan.dart';
 import 'fitur/semua_fitur.dart';
 import 'setelan.dart';
 import 'update.dart';
@@ -32,12 +31,8 @@ class _KerangkaState extends State<Kerangka> {
         body: IndexedStack(
           index: tab,
           children: [
-            Beranda(
-              setelan: widget.setelan,
-              aturUrutan: () => setState(() => tab = 2),
-            ),
+            Beranda(setelan: widget.setelan),
             SemuaFitur(setelan: widget.setelan),
-            Pengaturan(setelan: widget.setelan),
           ],
         ),
         bottomNavigationBar: NavigationBar(
@@ -54,10 +49,6 @@ class _KerangkaState extends State<Kerangka> {
             NavigationDestination(
               icon: Icon(Icons.grid_view_rounded),
               label: 'Semua Fitur',
-            ),
-            NavigationDestination(
-              icon: Icon(Icons.settings_rounded),
-              label: 'Pengaturan',
             ),
           ],
         ),

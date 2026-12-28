@@ -1,7 +1,68 @@
 import 'package:flutter/material.dart';
+import 'package:package_info_plus/package_info_plus.dart';
 import '../setelan.dart';
+import '../update.dart';
 import '../widget_bersama.dart';
 import 'daftar_fitur.dart';
+
+void bukaPengaturan(BuildContext context, Setelan setelan) {
+  if (ModalRoute.of(context)?.isCurrent != true) return;
+  Navigator.push(
+    context,
+    MaterialPageRoute<void>(
+      builder: (_) => ListenableBuilder(
+        listenable: setelan,
+        builder: (_, __) => Pengaturan(setelan: setelan),
+      ),
+    ),
+  );
+}
+
+class _InfoVersi extends StatefulWidget {
+  const _InfoVersi();
+
+  @override
+  State<_InfoVersi> createState() => _InfoVersiState();
+}
+
+class _InfoVersiState extends State<_InfoVersi> {
+  late final Future<PackageInfo> info = PackageInfo.fromPlatform();
+  late Future<String?> terbaru = versiTerbaru();
+
+  Future<void> cek() async {
+    setState(() => terbaru = versiTerbaru());
+    await cekUpdate(context, manual: true);
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        FutureBuilder<PackageInfo>(
+          future: info,
+          builder: (_, s) =>
+              Text('Versi terpasang: ${s.data?.version ?? '...'}'),
+        ),
+        const SizedBox(height: 4),
+        FutureBuilder<String?>(
+          future: terbaru,
+          builder: (_, s) => Text(
+            s.connectionState != ConnectionState.done
+                ? 'Versi terbaru: memeriksa...'
+                : 'Versi terbaru: ${s.data ?? 'tidak bisa dicek'}',
+          ),
+        ),
+        const SizedBox(height: 12),
+        FilledButton.icon(
+          onPressed: cek,
+          icon: const Icon(Icons.system_update_rounded),
+          label: const Text('Cek update'),
+        ),
+      ],
+    );
+  }
+}
 
 class Pengaturan extends StatelessWidget {
   const Pengaturan({super.key, required this.setelan});
@@ -33,6 +94,7 @@ class Pengaturan extends StatelessWidget {
       body: ListView(
         padding: const EdgeInsets.all(20),
         children: [
+          bagian('Update aplikasi', const _InfoVersi()),
           bagian(
             'Nama di beranda',
             TextFormField(

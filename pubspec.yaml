@@ -1,7 +1,7 @@
 name: saku_serba
 description: SakuSerba, aplikasi serbaguna.
 publish_to: 'none'
-version: 1.0.4+5
+version: 1.1.1+11
 
 environment:
   sdk: ^3.6.0

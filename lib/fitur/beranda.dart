@@ -3,11 +3,11 @@ import '../setelan.dart';
 import '../tema.dart';
 import '../widget_bersama.dart';
 import 'daftar_fitur.dart';
+import 'pengaturan.dart';
 
 class Beranda extends StatelessWidget {
-  const Beranda({super.key, required this.setelan, required this.aturUrutan});
+  const Beranda({super.key, required this.setelan});
   final Setelan setelan;
-  final VoidCallback aturUrutan;
 
   String get sapaan {
     final jam = DateTime.now().hour;
@@ -36,6 +36,11 @@ class Beranda extends StatelessWidget {
                   style: tema.textTheme.titleLarge
                       ?.copyWith(fontWeight: FontWeight.w800),
                 ),
+              ),
+              IconButton(
+                tooltip: 'Pengaturan',
+                icon: const Icon(Icons.settings_rounded),
+                onPressed: () => bukaPengaturan(context, setelan),
               ),
             ],
           ),
@@ -79,7 +84,7 @@ class Beranda extends StatelessWidget {
                 child: Text('Fitur utama', style: tema.textTheme.titleMedium),
               ),
               TextButton.icon(
-                onPressed: aturUrutan,
+                onPressed: () => bukaPengaturan(context, setelan),
                 icon: const Icon(Icons.swap_vert_rounded),
                 label: const Text('Atur urutan'),
               ),

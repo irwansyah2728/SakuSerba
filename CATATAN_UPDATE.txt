@@ -1,7 +1,4 @@
 Yang baru:
-- Update langsung di aplikasi, ada persennya
-- 4 template warna sertifikat
-- Tambah logo instansi dan tanda tangan
-- Fitur baru: Patungan, Papan Skor, Truth or Dare
-- Cari catatan
-- Roda spin lebih berwarna dan splash biru
+- Logo aplikasi baru (desain sendiri)
+- Pengaturan di ikon gerigi kanan atas
+- Info versi, tombol cek update, dan animasi intro baru
