@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'kerangka.dart';
+import 'kunci.dart';
 import 'setelan.dart';
 
 class Splash extends StatefulWidget {
@@ -26,7 +27,10 @@ class _SplashState extends State<Splash> with SingleTickerProviderStateMixin {
         context,
         PageRouteBuilder<void>(
           transitionDuration: const Duration(milliseconds: 500),
-          pageBuilder: (_, __, ___) => Kerangka(setelan: widget.setelan),
+          pageBuilder: (_, __, ___) =>
+              widget.setelan.prefs.getString('pin') == null
+                  ? Kerangka(setelan: widget.setelan)
+                  : Kunci(setelan: widget.setelan),
           transitionsBuilder: (_, a, __, child) =>
               FadeTransition(opacity: a, child: child),
         ),

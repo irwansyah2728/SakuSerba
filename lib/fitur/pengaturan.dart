@@ -64,6 +64,86 @@ class _InfoVersiState extends State<_InfoVersi> {
   }
 }
 
+class _AturPin extends StatefulWidget {
+  const _AturPin({required this.setelan});
+  final Setelan setelan;
+
+  @override
+  State<_AturPin> createState() => _AturPinState();
+}
+
+class _AturPinState extends State<_AturPin> {
+  Future<String?> minta(String judul) {
+    var isi = '';
+    return showDialog<String>(
+      context: context,
+      builder: (dialog) => AlertDialog(
+        title: Text(judul),
+        content: TextField(
+          autofocus: true,
+          obscureText: true,
+          maxLength: 4,
+          keyboardType: TextInputType.number,
+          onChanged: (v) => isi = v,
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(dialog),
+            child: const Text('Batal'),
+          ),
+          TextButton(
+            onPressed: () => Navigator.pop(dialog, isi),
+            child: const Text('OK'),
+          ),
+        ],
+      ),
+    );
+  }
+
+  void kabari(String teks) =>
+      ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(teks)));
+
+  Future<void> ubah() async {
+    final prefs = widget.setelan.prefs;
+    final lama = prefs.getString('pin');
+    if (lama != null) {
+      final isi = await minta('Masukkan PIN lama');
+      if (isi == null || !mounted) return;
+      if (isi != lama) {
+        kabari('PIN salah');
+        return;
+      }
+      await prefs.remove('pin');
+      if (mounted) setState(() {});
+      return;
+    }
+    final baru = await minta('PIN baru (4 angka)');
+    if (baru == null || !mounted) return;
+    if (!RegExp(r'^[0-9]{4}$').hasMatch(baru)) {
+      kabari('PIN harus 4 angka');
+      return;
+    }
+    final ulang = await minta('Ulangi PIN');
+    if (ulang == null || !mounted) return;
+    if (ulang != baru) {
+      kabari('PIN tidak sama');
+      return;
+    }
+    await prefs.setString('pin', baru);
+    if (mounted) setState(() {});
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final aktif = widget.setelan.prefs.getString('pin') != null;
+    return FilledButton.icon(
+      onPressed: ubah,
+      icon: Icon(aktif ? Icons.lock_open_rounded : Icons.lock_rounded),
+      label: Text(aktif ? 'Matikan PIN' : 'Pasang PIN'),
+    );
+  }
+}
+
 class Pengaturan extends StatelessWidget {
   const Pengaturan({super.key, required this.setelan});
   final Setelan setelan;
@@ -95,6 +175,7 @@ class Pengaturan extends StatelessWidget {
         padding: const EdgeInsets.all(20),
         children: [
           bagian('Update aplikasi', const _InfoVersi()),
+          bagian('Kunci PIN', _AturPin(setelan: setelan)),
           bagian(
             'Nama di beranda',
             TextFormField(

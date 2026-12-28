@@ -1,4 +1,5 @@
 Yang baru:
-- Logo aplikasi baru (desain sendiri)
-- Pengaturan di ikon gerigi kanan atas
-- Info versi, tombol cek update, dan animasi intro baru
+- Catatan keuangan dengan grafik 7 hari
+- Daftar tugas dengan tenggat
+- Habit harian
+- Kunci PIN di Pengaturan

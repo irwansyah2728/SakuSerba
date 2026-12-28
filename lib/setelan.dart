@@ -21,6 +21,9 @@ const menuAwal = [
   'patungan',
   'skor',
   'tod',
+  'keuangan',
+  'tugas',
+  'habit',
 ];
 
 class Setelan extends ChangeNotifier {

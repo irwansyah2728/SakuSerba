@@ -1,11 +1,14 @@
 import 'package:flutter/material.dart';
 import '../setelan.dart';
 import 'catatan.dart';
+import 'habit.dart';
+import 'keuangan.dart';
 import 'patungan.dart';
 import 'sertifikat.dart';
 import 'skor.dart';
 import 'spin.dart';
 import 'tod.dart';
+import 'tugas.dart';
 
 class Fitur {
   const Fitur(this.judul, this.info, this.ikon, this.halaman);
@@ -51,6 +54,24 @@ final daftarFitur = <String, Fitur>{
     'Seru buat nongkrong',
     Icons.celebration_rounded,
     (_) => const TruthOrDare(),
+  ),
+  'keuangan': Fitur(
+    'Keuangan',
+    'Saldo dan grafik',
+    Icons.account_balance_wallet_rounded,
+    (s) => Keuangan(prefs: s.prefs),
+  ),
+  'tugas': Fitur(
+    'Tugas',
+    'Daftar dan tenggat',
+    Icons.task_alt_rounded,
+    (s) => Tugas(prefs: s.prefs),
+  ),
+  'habit': Fitur(
+    'Habit',
+    'Centang harian',
+    Icons.local_fire_department_rounded,
+    (s) => Habit(prefs: s.prefs),
   ),
 };
 
