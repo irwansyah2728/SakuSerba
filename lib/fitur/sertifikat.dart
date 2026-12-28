@@ -6,21 +6,94 @@ import 'package:pdf/widgets.dart' as pw;
 import 'package:printing/printing.dart';
 import 'tanda_tangan.dart';
 
+/// gaya: 0 = bingkai tebal, 1 = bingkai ganda, 2 = pita, 3 = sudut
 class _Template {
-  const _Template(this.nama, this.warna, this.pdf, this.latar, this.ganda);
+  const _Template(this.nama, this.warna, this.pdf, this.latar, this.gaya,
+      [this.teks = PdfColors.black]);
   final String nama;
   final Color warna;
   final PdfColor pdf;
   final PdfColor latar;
-  final bool ganda;
+  final int gaya;
+  final PdfColor teks;
 }
 
 const _template = [
-  _Template('Emas', Color(0xFFFF8F00), PdfColors.amber800, PdfColors.white, true),
-  _Template('Biru', Color(0xFF1565C0), PdfColors.blue800, PdfColors.blue50, false),
-  _Template('Hijau', Color(0xFF2E7D32), PdfColors.green800, PdfColors.white, false),
-  _Template('Merah', Color(0xFFC62828), PdfColors.red800, PdfColors.red50, true),
+  _Template('Emas', Color(0xFFFF8F00), PdfColors.amber800, PdfColors.white, 1),
+  _Template('Biru', Color(0xFF1565C0), PdfColors.blue800, PdfColors.blue50, 0),
+  _Template('Hijau', Color(0xFF2E7D32), PdfColors.green800, PdfColors.white, 0),
+  _Template('Merah', Color(0xFFC62828), PdfColors.red800, PdfColors.red50, 1),
+  _Template('Ungu', Color(0xFF6A1B9A), PdfColors.purple800, PdfColors.white, 2),
+  _Template('Toska', Color(0xFF00695C), PdfColors.teal800, PdfColors.teal50, 3),
+  _Template('Klasik', Color(0xFF4E342E), PdfColors.brown800,
+      PdfColors.orange50, 3),
+  _Template('Malam', Color(0xFF0D1B3E), PdfColors.amber400,
+      PdfColor.fromInt(0xFF0D1B3E), 1, PdfColors.white),
 ];
+
+/// Hiasan dan bingkai halaman sesuai gaya template.
+pw.Widget _hias(_Template t, pw.Widget isi) {
+  if (t.gaya == 2) {
+    return pw.Column(
+      children: [
+        pw.Container(height: 36, color: t.pdf),
+        pw.Expanded(
+          child: pw.Padding(padding: const pw.EdgeInsets.all(24), child: isi),
+        ),
+        pw.Container(height: 36, color: t.pdf),
+      ],
+    );
+  }
+  if (t.gaya == 3) {
+    pw.Widget siku(bool atas, bool kiri) {
+      final garis = pw.BorderSide(color: t.pdf, width: 10);
+      return pw.Positioned(
+        top: atas ? 8 : null,
+        bottom: atas ? null : 8,
+        left: kiri ? 8 : null,
+        right: kiri ? null : 8,
+        child: pw.Container(
+          width: 90,
+          height: 90,
+          decoration: pw.BoxDecoration(
+            border: pw.Border(
+              top: atas ? garis : pw.BorderSide.none,
+              bottom: atas ? pw.BorderSide.none : garis,
+              left: kiri ? garis : pw.BorderSide.none,
+              right: kiri ? pw.BorderSide.none : garis,
+            ),
+          ),
+        ),
+      );
+    }
+
+    return pw.Stack(
+      fit: pw.StackFit.expand,
+      children: [
+        pw.Padding(padding: const pw.EdgeInsets.all(40), child: isi),
+        siku(true, true),
+        siku(true, false),
+        siku(false, true),
+        siku(false, false),
+      ],
+    );
+  }
+  final dalam = pw.Container(
+    padding: const pw.EdgeInsets.all(24),
+    decoration: pw.BoxDecoration(
+      border: pw.Border.all(color: t.pdf, width: t.gaya == 1 ? 2 : 8),
+    ),
+    child: isi,
+  );
+  if (t.gaya == 0) return dalam;
+  return pw.Container(
+    padding: const pw.EdgeInsets.all(6),
+    decoration: pw.BoxDecoration(
+      border: pw.Border.all(color: t.pdf, width: 6),
+    ),
+    child: dalam,
+  );
+}
 
 class Sertifikat extends StatefulWidget {
   const Sertifikat({super.key});
@@ -34,6 +107,8 @@ class _SertifikatState extends State<Sertifikat> {
   final acara = TextEditingController();
   final nama = TextEditingController();
   final penanda = TextEditingController();
+  final nomor = TextEditingController();
+  final tanggal = TextEditingController();
   int pilihan = 0;
   Uint8List? logo;
   Uint8List? tanda;
@@ -44,6 +119,8 @@ class _SertifikatState extends State<Sertifikat> {
     acara.dispose();
     nama.dispose();
     penanda.dispose();
+    nomor.dispose();
+    tanggal.dispose();
     super.dispose();
   }
 
@@ -107,47 +184,46 @@ class _SertifikatState extends State<Sertifikat> {
                   fontSize: 44,
                   fontWeight: pw.FontWeight.bold,
                   color: t.pdf)),
+          if (nomor.text.isNotEmpty)
+            pw.Text('Nomor: ${nomor.text}',
+                style: pw.TextStyle(fontSize: 12, color: t.teks)),
           pw.SizedBox(height: 16),
-          pw.Text('Diberikan kepada', style: const pw.TextStyle(fontSize: 16)),
+          pw.Text('Diberikan kepada',
+              style: pw.TextStyle(fontSize: 16, color: t.teks)),
           pw.SizedBox(height: 12),
-          pw.Text(n, style: const pw.TextStyle(fontSize: 34)),
+          pw.Text(n, style: pw.TextStyle(fontSize: 34, color: t.teks)),
           pw.SizedBox(height: 16),
           pw.Text(acara.text,
               textAlign: pw.TextAlign.center,
-              style: const pw.TextStyle(fontSize: 16)),
+              style: pw.TextStyle(fontSize: 16, color: t.teks)),
           pw.SizedBox(height: 16),
+          if (tanggal.text.isNotEmpty)
+            pw.Text(tanggal.text,
+                style: pw.TextStyle(fontSize: 13, color: t.teks)),
           if (gambarTanda != null) pw.Image(gambarTanda, height: 60),
           if (penanda.text.isNotEmpty)
-            pw.Text(penanda.text, style: const pw.TextStyle(fontSize: 14)),
+            pw.Text(penanda.text,
+                style: pw.TextStyle(fontSize: 14, color: t.teks)),
         ],
-      );
-      final bingkai = pw.Container(
-        padding: const pw.EdgeInsets.all(24),
-        decoration: pw.BoxDecoration(
-          border: pw.Border.all(color: t.pdf, width: t.ganda ? 2 : 8),
-        ),
-        child: pw.Center(
-          child: pw.FittedBox(
-            fit: pw.BoxFit.scaleDown,
-            child: pw.SizedBox(width: 680, child: isi),
-          ),
-        ),
       );
       doc.addPage(
         pw.Page(
-          pageFormat: PdfPageFormat.a4.landscape,
+          pageTheme: pw.PageTheme(
+            pageFormat: PdfPageFormat.a4.landscape,
+            margin: pw.EdgeInsets.zero,
+          ),
           build: (_) => pw.Container(
             color: t.latar,
-            padding: const pw.EdgeInsets.all(8),
-            child: t.ganda
-                ? pw.Container(
-                    padding: const pw.EdgeInsets.all(6),
-                    decoration: pw.BoxDecoration(
-                      border: pw.Border.all(color: t.pdf, width: 6),
-                    ),
-                    child: bingkai,
-                  )
-                : bingkai,
+            padding: const pw.EdgeInsets.all(28),
+            child: _hias(
+              t,
+              pw.Center(
+                child: pw.FittedBox(
+                  fit: pw.BoxFit.scaleDown,
+                  child: pw.SizedBox(width: 680, child: isi),
+                ),
+              ),
+            ),
           ),
         ),
       );
@@ -220,7 +296,10 @@ class _SertifikatState extends State<Sertifikat> {
             ),
             const SizedBox(height: 16),
             isian(judul, 'Judul', Icons.title_rounded),
+            isian(nomor, 'Nomor sertifikat (boleh kosong)', Icons.tag_rounded),
             isian(acara, 'Keterangan / acara', Icons.event_rounded),
+            isian(tanggal, 'Tempat & tanggal (boleh kosong)',
+                Icons.calendar_month_rounded),
             isian(nama, 'Nama penerima (satu baris satu nama)',
                 Icons.group_rounded,
                 baris: 4),

@@ -1,3 +1,7 @@
 Yang baru:
-- Asisten AI: tanya jawab, ringkas, terjemah, caption, dan surat (perlu internet)
-- Jawaban AI bisa disalin
+- Nota / kwitansi PDF
+- Utang piutang dengan tombol tagih WA
+- Surat otomatis: izin, lamaran, pernyataan, kuasa
+- Scan dokumen ke PDF, termasuk ukuran KTP
+- Sertifikat: 8 template, nomor, dan tanggal
+- Backup dan pulihkan data

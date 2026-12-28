@@ -23,6 +23,10 @@ const menuAwal = [
   'habit',
   'qr',
   'fotopdf',
+  'nota',
+  'surat',
+  'scan',
+  'utang',
 ];
 
 class Setelan extends ChangeNotifier {
@@ -36,6 +40,9 @@ class Setelan extends ChangeNotifier {
   Color get warna => daftarWarna[indeksWarna];
 
   List<String> get urutan => menuAwal;
+
+  /// Dipakai setelah data dipulihkan dari backup.
+  void muatUlang() => notifyListeners();
 
   Future<void> ubahGelap(bool v) async {
     await prefs.setBool('gelap', v);

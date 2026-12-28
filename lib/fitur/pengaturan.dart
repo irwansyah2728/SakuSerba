@@ -4,6 +4,7 @@ import 'package:package_info_plus/package_info_plus.dart';
 import 'package:url_launcher/url_launcher.dart';
 import '../setelan.dart';
 import '../update.dart';
+import 'cadangan.dart';
 
 void bukaPengaturan(BuildContext context, Setelan setelan) {
   if (ModalRoute.of(context)?.isCurrent != true) return;
@@ -238,6 +239,7 @@ class Pengaturan extends StatelessWidget {
               },
             ),
           ]),
+          kelompok(context, 'Backup data', [Cadangan(setelan: setelan)]),
           kelompok(context, 'Tampilan', [
             SwitchListTile(
               contentPadding: EdgeInsets.zero,

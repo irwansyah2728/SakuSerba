@@ -37,7 +37,14 @@ class _KerangkaState extends State<Kerangka> {
               Kategori(
                 setelan: widget.setelan,
                 judul: 'Dokumen',
-                isi: const ['sertifikat', 'fotopdf', 'qr'],
+                isi: const [
+                  'sertifikat',
+                  'surat',
+                  'nota',
+                  'scan',
+                  'fotopdf',
+                  'qr',
+                ],
               ),
               Kategori(
                 setelan: widget.setelan,
@@ -47,6 +54,7 @@ class _KerangkaState extends State<Kerangka> {
                   'keuangan',
                   'tugas',
                   'habit',
+                  'utang',
                   'patungan',
                   'spin',
                   'ai',

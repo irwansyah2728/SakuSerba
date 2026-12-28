@@ -5,11 +5,15 @@ import 'catatan.dart';
 import 'foto_pdf.dart';
 import 'habit.dart';
 import 'keuangan.dart';
+import 'nota.dart';
 import 'patungan.dart';
 import 'qr.dart';
+import 'scan.dart';
 import 'sertifikat.dart';
 import 'spin.dart';
+import 'surat.dart';
 import 'tugas.dart';
+import 'utang.dart';
 
 class Fitur {
   const Fitur(this.judul, this.info, this.ikon, this.halaman);
@@ -79,6 +83,30 @@ final daftarFitur = <String, Fitur>{
     'Gabung banyak foto',
     Icons.picture_as_pdf_rounded,
     (_) => const FotoPdf(),
+  ),
+  'nota': Fitur(
+    'Nota',
+    'Kwitansi PDF',
+    Icons.receipt_long_rounded,
+    (s) => Nota(prefs: s.prefs),
+  ),
+  'surat': Fitur(
+    'Surat Otomatis',
+    'Izin, lamaran, kuasa',
+    Icons.mail_rounded,
+    (_) => const Surat(),
+  ),
+  'scan': Fitur(
+    'Scan Dokumen',
+    'Foto jadi PDF rapi',
+    Icons.document_scanner_rounded,
+    (_) => const ScanDokumen(),
+  ),
+  'utang': Fitur(
+    'Utang Piutang',
+    'Catat dan tagih',
+    Icons.handshake_rounded,
+    (s) => Utang(prefs: s.prefs),
   ),
 };
 
