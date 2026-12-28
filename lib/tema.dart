@@ -10,8 +10,8 @@ ThemeData buatTema(Color warna, Brightness terang) {
     seedColor: warna,
     brightness: terang,
     dynamicSchemeVariant: DynamicSchemeVariant.fidelity,
-  ).copyWith(surface: gelap ? const Color(0xFF0A1228) : const Color(0xFFF5F7FC));
-  final kartu = gelap ? const Color(0xFF141E3A) : Colors.white;
+  ).copyWith(surface: gelap ? const Color(0xFF05070D) : const Color(0xFFF5F7FC));
+  final kartu = gelap ? const Color(0xFF11141C) : Colors.white;
   return ThemeData(
     colorScheme: skema,
     fontFamily: 'PlusJakartaSans',
@@ -26,7 +26,10 @@ ThemeData buatTema(Color warna, Brightness terang) {
       elevation: 0,
       margin: EdgeInsets.zero,
       clipBehavior: Clip.antiAlias,
-      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(20),
+        side: BorderSide(color: skema.outlineVariant.withValues(alpha: 0.4)),
+      ),
     ),
     navigationBarTheme: NavigationBarThemeData(backgroundColor: kartu),
     inputDecorationTheme: InputDecorationTheme(

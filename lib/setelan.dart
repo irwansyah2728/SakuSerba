@@ -29,7 +29,7 @@ class Setelan extends ChangeNotifier {
   final SharedPreferences prefs;
 
   String get nama => 'SakuSerba';
-  bool get gelap => prefs.getBool('gelap') ?? false;
+  bool get gelap => prefs.getBool('gelap') ?? true;
   int get indeksWarna =>
       (prefs.getInt('warna') ?? 0).clamp(0, daftarWarna.length - 1);
   Color get warna => daftarWarna[indeksWarna];

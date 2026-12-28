@@ -1,7 +1,8 @@
 import 'package:flutter/material.dart';
 import 'fitur/beranda.dart';
-import 'fitur/semua_fitur.dart';
+import 'fitur/kategori.dart';
 import 'setelan.dart';
+import 'tampilan.dart';
 import 'update.dart';
 
 class Kerangka extends StatefulWidget {
@@ -28,12 +29,30 @@ class _KerangkaState extends State<Kerangka> {
     return ListenableBuilder(
       listenable: widget.setelan,
       builder: (context, _) => Scaffold(
-        body: IndexedStack(
-          index: tab,
-          children: [
-            Beranda(setelan: widget.setelan),
-            SemuaFitur(setelan: widget.setelan),
-          ],
+        body: Latar(
+          child: IndexedStack(
+            index: tab,
+            children: [
+              Beranda(setelan: widget.setelan),
+              Kategori(
+                setelan: widget.setelan,
+                judul: 'Dokumen',
+                isi: const ['sertifikat', 'fotopdf', 'qr'],
+              ),
+              Kategori(
+                setelan: widget.setelan,
+                judul: 'Harian',
+                isi: const [
+                  'catatan',
+                  'keuangan',
+                  'tugas',
+                  'habit',
+                  'patungan',
+                  'spin',
+                ],
+              ),
+            ],
+          ),
         ),
         bottomNavigationBar: NavigationBar(
           selectedIndex: tab,
@@ -47,8 +66,12 @@ class _KerangkaState extends State<Kerangka> {
               label: 'Beranda',
             ),
             NavigationDestination(
-              icon: Icon(Icons.grid_view_rounded),
-              label: 'Semua Fitur',
+              icon: Icon(Icons.description_rounded),
+              label: 'Dokumen',
+            ),
+            NavigationDestination(
+              icon: Icon(Icons.today_rounded),
+              label: 'Harian',
             ),
           ],
         ),

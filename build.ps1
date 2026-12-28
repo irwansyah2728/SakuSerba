@@ -14,7 +14,7 @@ flutter create --project-name saku_serba --platforms android .
 Cek
 
 # fitur yang sudah dihapus
-Remove-Item lib\fitur\skor.dart, lib\fitur\tod.dart, lib\widget_bersama.dart -ErrorAction SilentlyContinue
+Remove-Item lib\fitur\skor.dart, lib\fitur\tod.dart, lib\widget_bersama.dart, lib\fitur\semua_fitur.dart -ErrorAction SilentlyContinue
 
 $g = "android\gradle.properties"
 if (-not (Select-String -Path $g -Pattern "kotlin.incremental" -Quiet)) {

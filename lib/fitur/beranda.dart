@@ -1,12 +1,26 @@
 import 'package:flutter/material.dart';
 import '../setelan.dart';
-import '../tema.dart';
+import '../tampilan.dart';
 import 'daftar_fitur.dart';
 import 'pengaturan.dart';
 
-class Beranda extends StatelessWidget {
+class Beranda extends StatefulWidget {
   const Beranda({super.key, required this.setelan});
   final Setelan setelan;
+
+  @override
+  State<Beranda> createState() => _BerandaState();
+}
+
+class _BerandaState extends State<Beranda> {
+  String cari = '';
+
+  static const aksi = {
+    'sertifikat': 'Buat sertifikat',
+    'qr': 'Scan QR',
+    'fotopdf': 'Gabung foto',
+    'keuangan': 'Catat uang',
+  };
 
   String get sapaan {
     final jam = DateTime.now().hour;
@@ -19,114 +33,73 @@ class Beranda extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final tema = Theme.of(context);
+    final setelan = widget.setelan;
+    final judul = tema.textTheme.titleLarge
+        ?.copyWith(fontWeight: FontWeight.w800);
+    final tampil = setelan.urutan.where((id) {
+      final f = daftarFitur[id]!;
+      return '${f.judul} ${f.info}'.toLowerCase().contains(cari.toLowerCase());
+    }).toList();
     return SafeArea(
       child: ListView(
         padding: const EdgeInsets.all(20),
         children: [
           Row(
             children: [
-              Image.asset('assets/logo.png', width: 48, height: 48),
-              const SizedBox(width: 12),
+              Image.asset('assets/logo.png', width: 46, height: 46),
+              const SizedBox(width: 10),
               Expanded(
-                child: Text(
-                  setelan.nama,
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                  style: tema.textTheme.titleLarge
-                      ?.copyWith(fontWeight: FontWeight.w800),
+                child: TextField(
+                  onChanged: (v) => setState(() => cari = v),
+                  decoration: const InputDecoration(
+                    hintText: 'Cari fitur',
+                    isDense: true,
+                    prefixIcon: Icon(Icons.search_rounded),
+                  ),
                 ),
               ),
-              IconButton(
+              const SizedBox(width: 6),
+              IconButton.filledTonal(
                 tooltip: 'Pengaturan',
                 icon: const Icon(Icons.settings_rounded),
                 onPressed: () => bukaPengaturan(context, setelan),
               ),
             ],
           ),
-          const SizedBox(height: 24),
+          const SizedBox(height: 26),
           Text(
             '$sapaan 👋',
-            style: tema.textTheme.headlineSmall
+            style: tema.textTheme.headlineMedium
                 ?.copyWith(fontWeight: FontWeight.w800),
           ),
-          const SizedBox(height: 16),
-          Container(
-            padding: const EdgeInsets.all(22),
-            decoration: BoxDecoration(
-              gradient: const LinearGradient(colors: [navy, royal]),
-              borderRadius: BorderRadius.circular(22),
-            ),
-            child: const Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
+          const SizedBox(height: 4),
+          const Text('Pilih fitur untuk mulai.'),
+          if (cari.isEmpty) ...[
+            const SizedBox(height: 24),
+            Text('Aksi cepat', style: judul),
+            const SizedBox(height: 10),
+            Wrap(
+              spacing: 10,
+              runSpacing: 10,
               children: [
-                Text(
-                  'Serba ada di saku',
-                  style: TextStyle(
-                    color: emas,
-                    fontSize: 20,
-                    fontWeight: FontWeight.w800,
+                for (final a in aksi.entries)
+                  ActionChip(
+                    avatar: Icon(daftarFitur[a.key]!.ikon,
+                        color: tema.colorScheme.primary),
+                    label: Text(a.value),
+                    padding: const EdgeInsets.all(10),
+                    shape: const StadiumBorder(),
+                    onPressed: () => bukaFitur(context, setelan, a.key),
                   ),
-                ),
-                SizedBox(height: 8),
-                Text(
-                  'Bikin sertifikat, simpan catatan, dan pilih menu makan. '
-                  'Semua bisa tanpa internet.',
-                  style: TextStyle(color: Colors.white, height: 1.5),
-                ),
               ],
             ),
-          ),
-          const SizedBox(height: 20),
-          Text('Fitur utama', style: tema.textTheme.titleMedium),
+          ],
+          const SizedBox(height: 24),
+          Text('Semua fitur', style: judul),
           const SizedBox(height: 12),
-          GridView(
-            shrinkWrap: true,
-            padding: EdgeInsets.zero,
-            physics: const NeverScrollableScrollPhysics(),
-            gridDelegate: SliverGridDelegateWithMaxCrossAxisExtent(
-              maxCrossAxisExtent: 240,
-              mainAxisExtent: 112 + MediaQuery.textScalerOf(context).scale(80),
-              crossAxisSpacing: 14,
-              mainAxisSpacing: 14,
-            ),
-            children: [
-              for (final id in setelan.urutan)
-                Card(
-                  child: InkWell(
-                    onTap: () => bukaFitur(context, setelan, id),
-                    child: Padding(
-                      padding: const EdgeInsets.all(16),
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          CircleAvatar(
-                            radius: 24,
-                            backgroundColor: tema.colorScheme.primaryContainer,
-                            foregroundColor:
-                                tema.colorScheme.onPrimaryContainer,
-                            child: Icon(daftarFitur[id]!.ikon),
-                          ),
-                          const Spacer(),
-                          Text(
-                            daftarFitur[id]!.judul,
-                            maxLines: 1,
-                            overflow: TextOverflow.ellipsis,
-                            style: tema.textTheme.titleMedium
-                                ?.copyWith(fontWeight: FontWeight.w700),
-                          ),
-                          Text(
-                            daftarFitur[id]!.info,
-                            maxLines: 2,
-                            overflow: TextOverflow.ellipsis,
-                            style: tema.textTheme.bodySmall,
-                          ),
-                        ],
-                      ),
-                    ),
-                  ),
-                ),
-            ],
-          ),
+          if (tampil.isEmpty) const Text('Fitur tidak ditemukan.'),
+          for (final id in tampil)
+            KartuFitur(key: ValueKey(id), setelan: setelan, id: id),
         ],
       ),
     );

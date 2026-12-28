@@ -1,4 +1,4 @@
 Yang baru:
-- Bagikan aplikasi lewat WhatsApp atau salin link
-- Susunan Pengaturan dirapikan
-- Urutan menu dihapus
+- Tampilan baru gelap dengan aksen biru
+- Pencarian fitur dan aksi cepat
+- Menu bawah: Beranda, Dokumen, Harian
