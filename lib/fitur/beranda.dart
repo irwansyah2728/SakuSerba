@@ -1,7 +1,6 @@
 import 'package:flutter/material.dart';
 import '../setelan.dart';
 import '../tema.dart';
-import '../widget_bersama.dart';
 import 'daftar_fitur.dart';
 import 'pengaturan.dart';
 
@@ -26,7 +25,7 @@ class Beranda extends StatelessWidget {
         children: [
           Row(
             children: [
-              LogoPengguna(setelan.logo),
+              Image.asset('assets/logo.png', width: 48, height: 48),
               const SizedBox(width: 12),
               Expanded(
                 child: Text(

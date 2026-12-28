@@ -12,15 +12,11 @@ const daftarWarna = [
   Colors.purple,
 ];
 
-const daftarLogo = ['brand', '🚀', '🔥', '⚡', '🐱', '🎮', '🌙', '👑'];
-
 const menuAwal = [
   'sertifikat',
   'catatan',
   'spin',
   'patungan',
-  'skor',
-  'tod',
   'keuangan',
   'tugas',
   'habit',
@@ -32,8 +28,7 @@ class Setelan extends ChangeNotifier {
   Setelan(this.prefs);
   final SharedPreferences prefs;
 
-  String get nama => prefs.getString('nama') ?? 'SakuSerba';
-  String get logo => prefs.getString('logo') ?? daftarLogo.first;
+  String get nama => 'SakuSerba';
   bool get gelap => prefs.getBool('gelap') ?? false;
   int get indeksWarna =>
       (prefs.getInt('warna') ?? 0).clamp(0, daftarWarna.length - 1);
@@ -45,16 +40,6 @@ class Setelan extends ChangeNotifier {
       ...simpan.where(menuAwal.contains),
       ...menuAwal.where((m) => !simpan.contains(m)),
     ];
-  }
-
-  Future<void> ubahNama(String v) async {
-    await prefs.setString('nama', v);
-    notifyListeners();
-  }
-
-  Future<void> ubahLogo(String v) async {
-    await prefs.setString('logo', v);
-    notifyListeners();
   }
 
   Future<void> ubahGelap(bool v) async {

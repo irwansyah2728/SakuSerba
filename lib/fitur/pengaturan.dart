@@ -1,8 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:package_info_plus/package_info_plus.dart';
+import 'package:url_launcher/url_launcher.dart';
 import '../setelan.dart';
 import '../update.dart';
-import '../widget_bersama.dart';
 import 'daftar_fitur.dart';
 
 void bukaPengaturan(BuildContext context, Setelan setelan) {
@@ -148,23 +148,49 @@ class Pengaturan extends StatelessWidget {
   const Pengaturan({super.key, required this.setelan});
   final Setelan setelan;
 
-  Widget bagian(String judul, Widget isi) => Padding(
-        padding: const EdgeInsets.only(bottom: 14),
-        child: Card(
-          child: Padding(
-            padding: const EdgeInsets.all(16),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [
-                Text(judul,
-                    style: const TextStyle(fontWeight: FontWeight.w700)),
-                const SizedBox(height: 12),
-                isi,
-              ],
+  Widget kelompok(BuildContext context, String judul, List<Widget> isi) {
+    return Padding(
+      padding: const EdgeInsets.only(bottom: 20),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Padding(
+            padding: const EdgeInsets.only(left: 4, bottom: 8),
+            child: Text(
+              judul,
+              style: TextStyle(
+                fontWeight: FontWeight.w800,
+                color: Theme.of(context).colorScheme.primary,
+              ),
             ),
           ),
-        ),
-      );
+          Card(
+            child: Padding(
+              padding: const EdgeInsets.all(16),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: isi,
+              ),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget kontak(IconData ikon, String judul, String info, String alamat) {
+    return ListTile(
+      contentPadding: EdgeInsets.zero,
+      leading: Icon(ikon),
+      title: Text(judul),
+      subtitle: Text(info),
+      trailing: const Icon(Icons.open_in_new_rounded, size: 18),
+      onTap: () => launchUrl(
+        Uri.parse(alamat),
+        mode: LaunchMode.externalApplication,
+      ),
+    );
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -174,68 +200,37 @@ class Pengaturan extends StatelessWidget {
       body: ListView(
         padding: const EdgeInsets.all(20),
         children: [
-          bagian('Update aplikasi', const _InfoVersi()),
-          bagian('Kunci PIN', _AturPin(setelan: setelan)),
-          bagian(
-            'Nama di beranda',
-            TextFormField(
-              initialValue: setelan.nama,
-              onChanged: setelan.ubahNama,
-              decoration: InputDecoration(
-                fillColor: Theme.of(context).colorScheme.surface,
-              ),
+          kelompok(context, 'Tampilan', [
+            SwitchListTile(
+              contentPadding: EdgeInsets.zero,
+              title: const Text('Mode gelap'),
+              value: setelan.gelap,
+              onChanged: setelan.ubahGelap,
             ),
-          ),
-          bagian(
-            'Logo',
+            const SizedBox(height: 8),
+            const Text('Warna tema'),
+            const SizedBox(height: 12),
             Wrap(
-              spacing: 8,
-              runSpacing: 8,
+              spacing: 12,
+              runSpacing: 12,
               children: [
-                for (final l in daftarLogo)
-                  ChoiceChip(
-                    showCheckmark: false,
-                    label: LogoPengguna(l, ukuran: 30),
-                    selected: setelan.logo == l,
-                    onSelected: (_) => setelan.ubahLogo(l),
+                for (var i = 0; i < daftarWarna.length; i++)
+                  InkWell(
+                    customBorder: const CircleBorder(),
+                    onTap: () => setelan.ubahWarna(i),
+                    child: CircleAvatar(
+                      backgroundColor: daftarWarna[i],
+                      child: setelan.indeksWarna == i
+                          ? const Icon(Icons.check_rounded,
+                              color: Colors.white)
+                          : null,
+                    ),
                   ),
               ],
             ),
-          ),
-          bagian(
-            'Tampilan',
-            Column(
-              children: [
-                Wrap(
-                  spacing: 12,
-                  runSpacing: 12,
-                  children: [
-                    for (var i = 0; i < daftarWarna.length; i++)
-                      InkWell(
-                        customBorder: const CircleBorder(),
-                        onTap: () => setelan.ubahWarna(i),
-                        child: CircleAvatar(
-                          backgroundColor: daftarWarna[i],
-                          child: setelan.indeksWarna == i
-                              ? const Icon(Icons.check_rounded,
-                                  color: Colors.white)
-                              : null,
-                        ),
-                      ),
-                  ],
-                ),
-                const SizedBox(height: 8),
-                SwitchListTile(
-                  contentPadding: EdgeInsets.zero,
-                  title: const Text('Mode gelap'),
-                  value: setelan.gelap,
-                  onChanged: setelan.ubahGelap,
-                ),
-              ],
-            ),
-          ),
-          bagian(
-            'Urutan menu (geser ikon di kanan)',
+          ]),
+          kelompok(context, 'Keamanan', [_AturPin(setelan: setelan)]),
+          kelompok(context, 'Urutan menu', [
             ReorderableListView(
               shrinkWrap: true,
               physics: const NeverScrollableScrollPhysics(),
@@ -258,7 +253,22 @@ class Pengaturan extends StatelessWidget {
                   ),
               ],
             ),
-          ),
+          ]),
+          kelompok(context, 'Update aplikasi', const [_InfoVersi()]),
+          kelompok(context, 'Tentang pembuat', [
+            const Text('Dibuat oleh'),
+            const Text(
+              'Muhammad Irwansyah Abdillah, S.Kom., M.Kom',
+              style: TextStyle(fontSize: 17, fontWeight: FontWeight.w800),
+            ),
+            const SizedBox(height: 8),
+            kontak(Icons.chat_rounded, 'WhatsApp', '085122630874',
+                'https://wa.me/6285122630874'),
+            kontak(Icons.camera_alt_rounded, 'Instagram', '@1rwansyah28',
+                'https://www.instagram.com/1rwansyah28'),
+            kontak(Icons.music_note_rounded, 'TikTok', '@irwwn_21',
+                'https://www.tiktok.com/@irwwn_21'),
+          ]),
         ],
       ),
     );

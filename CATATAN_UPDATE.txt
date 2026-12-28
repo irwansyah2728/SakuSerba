@@ -1,4 +1,5 @@
 Yang baru:
-- Tampilan notif update lebih keren
-- Scan dan buat kode QR
-- Gabung foto jadi PDF
+- Pengaturan lebih rapi
+- Info pembuat: WhatsApp, Instagram, TikTok
+- Papan Skor dan Truth or Dare dihapus
+- Logo dan nama aplikasi dibuat tetap

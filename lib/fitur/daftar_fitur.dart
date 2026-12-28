@@ -7,9 +7,7 @@ import 'keuangan.dart';
 import 'patungan.dart';
 import 'qr.dart';
 import 'sertifikat.dart';
-import 'skor.dart';
 import 'spin.dart';
-import 'tod.dart';
 import 'tugas.dart';
 
 class Fitur {
@@ -44,18 +42,6 @@ final daftarFitur = <String, Fitur>{
     'Bagi tagihan rata',
     Icons.groups_rounded,
     (_) => const Patungan(),
-  ),
-  'skor': Fitur(
-    'Papan Skor',
-    'Badminton, domino, kartu',
-    Icons.scoreboard_rounded,
-    (_) => const PapanSkor(),
-  ),
-  'tod': Fitur(
-    'Truth or Dare',
-    'Seru buat nongkrong',
-    Icons.celebration_rounded,
-    (_) => const TruthOrDare(),
   ),
   'keuangan': Fitur(
     'Keuangan',
