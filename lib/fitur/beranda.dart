@@ -16,6 +16,7 @@ class _BerandaState extends State<Beranda> {
   String cari = '';
 
   static const aksi = {
+    'ai': 'Tanya AI',
     'sertifikat': 'Buat sertifikat',
     'qr': 'Scan QR',
     'fotopdf': 'Gabung foto',

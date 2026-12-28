@@ -49,6 +49,7 @@ class _KerangkaState extends State<Kerangka> {
                   'habit',
                   'patungan',
                   'spin',
+                  'ai',
                 ],
               ),
             ],

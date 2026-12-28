@@ -13,6 +13,7 @@ const daftarWarna = [
 ];
 
 const menuAwal = [
+  'ai',
   'sertifikat',
   'catatan',
   'spin',

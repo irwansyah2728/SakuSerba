@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import '../setelan.dart';
+import 'ai.dart';
 import 'catatan.dart';
 import 'foto_pdf.dart';
 import 'habit.dart';
@@ -19,6 +20,12 @@ class Fitur {
 }
 
 final daftarFitur = <String, Fitur>{
+  'ai': Fitur(
+    'Asisten AI',
+    'Tanya, ringkas, terjemah',
+    Icons.auto_awesome_rounded,
+    (s) => AsistenAi(prefs: s.prefs),
+  ),
   'sertifikat': Fitur(
     'Sertifikat',
     'Buat PDF massal',
