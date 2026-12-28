@@ -27,11 +27,4 @@ void main() {
     expect(find.text('halo'), findsOneWidget);
     expect(prefs.getStringList('catatan'), ['halo']);
   });
-
-  test('urutan menu tersimpan', () async {
-    SharedPreferences.setMockInitialValues({});
-    final setelan = Setelan(await SharedPreferences.getInstance());
-    setelan.pindahMenu(0, 3);
-    expect(setelan.urutan.take(3), ['catatan', 'spin', 'sertifikat']);
-  });
 }

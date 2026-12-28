@@ -1,9 +1,9 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:package_info_plus/package_info_plus.dart';
 import 'package:url_launcher/url_launcher.dart';
 import '../setelan.dart';
 import '../update.dart';
-import 'daftar_fitur.dart';
 
 void bukaPengaturan(BuildContext context, Setelan setelan) {
   if (ModalRoute.of(context)?.isCurrent != true) return;
@@ -42,15 +42,15 @@ class _InfoVersiState extends State<_InfoVersi> {
         FutureBuilder<PackageInfo>(
           future: info,
           builder: (_, s) =>
-              Text('Versi terpasang: ${s.data?.version ?? '...'}'),
+              Text('Versi aplikasi: ${s.data?.version ?? '...'}'),
         ),
         const SizedBox(height: 4),
         FutureBuilder<String?>(
           future: terbaru,
           builder: (_, s) => Text(
             s.connectionState != ConnectionState.done
-                ? 'Versi terbaru: memeriksa...'
-                : 'Versi terbaru: ${s.data ?? 'tidak bisa dicek'}',
+                ? 'Versi update: memeriksa...'
+                : 'Versi update: ${s.data ?? 'tidak bisa dicek'}',
           ),
         ),
         const SizedBox(height: 12),
@@ -144,6 +144,9 @@ class _AturPinState extends State<_AturPin> {
   }
 }
 
+const _linkUnduh =
+    'https://github.com/irwansyah2728/SakuSerba/releases/latest';
+
 class Pengaturan extends StatelessWidget {
   const Pengaturan({super.key, required this.setelan});
   final Setelan setelan;
@@ -194,12 +197,47 @@ class Pengaturan extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final urutan = setelan.urutan;
     return Scaffold(
       appBar: AppBar(title: const Text('Pengaturan')),
       body: ListView(
         padding: const EdgeInsets.all(20),
         children: [
+          kelompok(context, 'Keamanan', [_AturPin(setelan: setelan)]),
+          kelompok(context, 'Tentang pembuat', [
+            const Text('Dibuat oleh'),
+            const Text(
+              'Muhammad Irwansyah Abdillah',
+              style: TextStyle(fontSize: 17, fontWeight: FontWeight.w800),
+            ),
+            const SizedBox(height: 8),
+            kontak(Icons.chat_rounded, 'WhatsApp', '085122630874',
+                'https://wa.me/6285122630874'),
+            kontak(Icons.camera_alt_rounded, 'Instagram', '@1rwansyah28',
+                'https://www.instagram.com/1rwansyah28'),
+            kontak(Icons.music_note_rounded, 'TikTok', '@irwwn_21',
+                'https://www.tiktok.com/@irwwn_21'),
+          ]),
+          kelompok(context, 'Bagikan aplikasi', [
+            kontak(
+              Icons.share_rounded,
+              'Bagikan lewat WhatsApp',
+              'Kirim link unduh ke teman',
+              'https://wa.me/?text=${Uri.encodeComponent('Coba aplikasi SakuSerba: $_linkUnduh')}',
+            ),
+            ListTile(
+              contentPadding: EdgeInsets.zero,
+              leading: const Icon(Icons.link_rounded),
+              title: const Text('Salin link unduh'),
+              trailing: const Icon(Icons.copy_rounded, size: 18),
+              onTap: () async {
+                final pesan = ScaffoldMessenger.of(context);
+                await Clipboard.setData(const ClipboardData(text: _linkUnduh));
+                pesan.showSnackBar(
+                  const SnackBar(content: Text('Link sudah disalin')),
+                );
+              },
+            ),
+          ]),
           kelompok(context, 'Tampilan', [
             SwitchListTile(
               contentPadding: EdgeInsets.zero,
@@ -229,46 +267,7 @@ class Pengaturan extends StatelessWidget {
               ],
             ),
           ]),
-          kelompok(context, 'Keamanan', [_AturPin(setelan: setelan)]),
-          kelompok(context, 'Urutan menu', [
-            ReorderableListView(
-              shrinkWrap: true,
-              physics: const NeverScrollableScrollPhysics(),
-              buildDefaultDragHandles: false,
-              onReorder: setelan.pindahMenu,
-              children: [
-                for (var i = 0; i < urutan.length; i++)
-                  ListTile(
-                    key: ValueKey(urutan[i]),
-                    contentPadding: EdgeInsets.zero,
-                    leading: Icon(daftarFitur[urutan[i]]!.ikon),
-                    title: Text(daftarFitur[urutan[i]]!.judul),
-                    trailing: ReorderableDragStartListener(
-                      index: i,
-                      child: const Padding(
-                        padding: EdgeInsets.all(12),
-                        child: Icon(Icons.drag_handle_rounded),
-                      ),
-                    ),
-                  ),
-              ],
-            ),
-          ]),
-          kelompok(context, 'Update aplikasi', const [_InfoVersi()]),
-          kelompok(context, 'Tentang pembuat', [
-            const Text('Dibuat oleh'),
-            const Text(
-              'Muhammad Irwansyah Abdillah, S.Kom., M.Kom',
-              style: TextStyle(fontSize: 17, fontWeight: FontWeight.w800),
-            ),
-            const SizedBox(height: 8),
-            kontak(Icons.chat_rounded, 'WhatsApp', '085122630874',
-                'https://wa.me/6285122630874'),
-            kontak(Icons.camera_alt_rounded, 'Instagram', '@1rwansyah28',
-                'https://www.instagram.com/1rwansyah28'),
-            kontak(Icons.music_note_rounded, 'TikTok', '@irwwn_21',
-                'https://www.tiktok.com/@irwwn_21'),
-          ]),
+          kelompok(context, 'Versi aplikasi & update', const [_InfoVersi()]),
         ],
       ),
     );

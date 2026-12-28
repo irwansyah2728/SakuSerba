@@ -77,18 +77,8 @@ class Beranda extends StatelessWidget {
             ),
           ),
           const SizedBox(height: 20),
-          Row(
-            children: [
-              Expanded(
-                child: Text('Fitur utama', style: tema.textTheme.titleMedium),
-              ),
-              TextButton.icon(
-                onPressed: () => bukaPengaturan(context, setelan),
-                icon: const Icon(Icons.swap_vert_rounded),
-                label: const Text('Atur urutan'),
-              ),
-            ],
-          ),
+          Text('Fitur utama', style: tema.textTheme.titleMedium),
+          const SizedBox(height: 12),
           GridView(
             shrinkWrap: true,
             padding: EdgeInsets.zero,

@@ -1,5 +1,4 @@
 Yang baru:
-- Pengaturan lebih rapi
-- Info pembuat: WhatsApp, Instagram, TikTok
-- Papan Skor dan Truth or Dare dihapus
-- Logo dan nama aplikasi dibuat tetap
+- Bagikan aplikasi lewat WhatsApp atau salin link
+- Susunan Pengaturan dirapikan
+- Urutan menu dihapus

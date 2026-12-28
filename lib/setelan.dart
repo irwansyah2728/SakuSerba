@@ -34,13 +34,7 @@ class Setelan extends ChangeNotifier {
       (prefs.getInt('warna') ?? 0).clamp(0, daftarWarna.length - 1);
   Color get warna => daftarWarna[indeksWarna];
 
-  List<String> get urutan {
-    final simpan = prefs.getStringList('urutan') ?? [];
-    return [
-      ...simpan.where(menuAwal.contains),
-      ...menuAwal.where((m) => !simpan.contains(m)),
-    ];
-  }
+  List<String> get urutan => menuAwal;
 
   Future<void> ubahGelap(bool v) async {
     await prefs.setBool('gelap', v);
@@ -49,14 +43,6 @@ class Setelan extends ChangeNotifier {
 
   Future<void> ubahWarna(int v) async {
     await prefs.setInt('warna', v);
-    notifyListeners();
-  }
-
-  void pindahMenu(int lama, int baru) {
-    final list = urutan;
-    if (baru > lama) baru--;
-    list.insert(baru, list.removeAt(lama));
-    prefs.setStringList('urutan', list);
     notifyListeners();
   }
 }
