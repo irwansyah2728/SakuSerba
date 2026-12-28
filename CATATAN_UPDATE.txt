@@ -1,5 +1,4 @@
 Yang baru:
-- Catatan keuangan dengan grafik 7 hari
-- Daftar tugas dengan tenggat
-- Habit harian
-- Kunci PIN di Pengaturan
+- Tampilan notif update lebih keren
+- Scan dan buat kode QR
+- Gabung foto jadi PDF

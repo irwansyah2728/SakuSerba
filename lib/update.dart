@@ -154,60 +154,174 @@ class _DialogUpdateState extends State<_DialogUpdate> {
     }
   }
 
+  Widget lencana(String teks, bool baru) {
+    final skema = Theme.of(context).colorScheme;
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 6),
+      decoration: BoxDecoration(
+        color: baru ? skema.primary : skema.surfaceContainerHighest,
+        borderRadius: BorderRadius.circular(20),
+      ),
+      child: Text(
+        teks,
+        style: TextStyle(
+          color: baru ? skema.onPrimary : skema.onSurfaceVariant,
+          fontWeight: FontWeight.w700,
+        ),
+      ),
+    );
+  }
+
+  Widget kepala() {
+    return Container(
+      width: double.infinity,
+      padding: const EdgeInsets.symmetric(vertical: 24, horizontal: 16),
+      decoration: const BoxDecoration(
+        gradient: LinearGradient(
+          begin: Alignment.topLeft,
+          end: Alignment.bottomRight,
+          colors: [Color(0xFF23B5FF), Color(0xFF1537EB)],
+        ),
+      ),
+      child: Column(
+        children: [
+          TweenAnimationBuilder<double>(
+            tween: Tween(begin: 0, end: 1),
+            duration: const Duration(milliseconds: 700),
+            curve: Curves.elasticOut,
+            builder: (_, nilai, anak) =>
+                Transform.scale(scale: nilai, child: anak),
+            child: const CircleAvatar(
+              radius: 34,
+              backgroundColor: Colors.white,
+              child: Icon(Icons.rocket_launch_rounded,
+                  size: 34, color: Color(0xFF1537EB)),
+            ),
+          ),
+          const SizedBox(height: 12),
+          const Text(
+            'Update tersedia!',
+            textAlign: TextAlign.center,
+            style: TextStyle(
+              color: Colors.white,
+              fontSize: 22,
+              fontWeight: FontWeight.w800,
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget progres() {
+    return TweenAnimationBuilder<double>(
+      tween: Tween(begin: 0, end: berkas != null ? 1 : persen),
+      duration: const Duration(milliseconds: 250),
+      builder: (_, nilai, __) => Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Text(
+            '${(nilai * 100).round()}%',
+            textAlign: TextAlign.center,
+            style: const TextStyle(fontSize: 28, fontWeight: FontWeight.w800),
+          ),
+          const SizedBox(height: 8),
+          LinearProgressIndicator(
+            value: nilai,
+            minHeight: 12,
+            borderRadius: BorderRadius.circular(10),
+          ),
+          const SizedBox(height: 8),
+          Text(
+            berkas != null ? 'Unduhan selesai' : 'Sedang mengunduh...',
+            textAlign: TextAlign.center,
+          ),
+        ],
+      ),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
+    final daftar = widget.catatan
+        .split('\n')
+        .map((b) => b.trim())
+        .where((b) => b.isNotEmpty && !b.endsWith(':'))
+        .map((b) => b.startsWith('- ') ? b.substring(2) : b)
+        .toList();
     return PopScope(
       canPop: false,
-      child: AlertDialog(
-        title: Text('Update ${widget.baru} tersedia'),
-        content: SingleChildScrollView(
+      child: Dialog(
+        clipBehavior: Clip.antiAlias,
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(28)),
+        child: SingleChildScrollView(
           child: Column(
             mainAxisSize: MainAxisSize.min,
-            crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Text('Versi terpasang: ${widget.lama}'),
-              Text('Versi terbaru: ${widget.baru}',
-                  style: const TextStyle(fontWeight: FontWeight.w700)),
-              const SizedBox(height: 12),
-              Text(widget.catatan),
-              if (mengunduh || berkas != null) ...[
-                const SizedBox(height: 16),
-                TweenAnimationBuilder<double>(
-                  tween: Tween(begin: 0, end: berkas != null ? 1 : persen),
-                  duration: const Duration(milliseconds: 250),
-                  builder: (_, nilai, __) => Column(
-                    crossAxisAlignment: CrossAxisAlignment.stretch,
-                    children: [
-                      LinearProgressIndicator(
-                        value: nilai,
-                        minHeight: 10,
-                        borderRadius: BorderRadius.circular(8),
-                      ),
-                      const SizedBox(height: 6),
-                      Text('${(nilai * 100).round()}%',
-                          textAlign: TextAlign.center),
+              kepala(),
+              Padding(
+                padding: const EdgeInsets.all(20),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    Wrap(
+                      alignment: WrapAlignment.center,
+                      crossAxisAlignment: WrapCrossAlignment.center,
+                      spacing: 8,
+                      children: [
+                        lencana('v${widget.lama}', false),
+                        const Icon(Icons.arrow_forward_rounded),
+                        lencana('v${widget.baru}', true),
+                      ],
+                    ),
+                    const SizedBox(height: 18),
+                    if (daftar.isNotEmpty) ...[
+                      const Text('Yang baru',
+                          style: TextStyle(fontWeight: FontWeight.w800)),
+                      const SizedBox(height: 8),
+                      for (final baris in daftar)
+                        Padding(
+                          padding: const EdgeInsets.only(bottom: 6),
+                          child: Row(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              const Icon(Icons.check_circle_rounded,
+                                  size: 20, color: Color(0xFF1C76F5)),
+                              const SizedBox(width: 8),
+                              Expanded(child: Text(baris)),
+                            ],
+                          ),
+                        ),
                     ],
-                  ),
+                    if (mengunduh || berkas != null) ...[
+                      const SizedBox(height: 14),
+                      progres(),
+                    ],
+                    if (pesan != null) ...[
+                      const SizedBox(height: 12),
+                      Text(pesan!, textAlign: TextAlign.center),
+                    ],
+                    const SizedBox(height: 18),
+                    if (!mengunduh)
+                      FilledButton.icon(
+                        onPressed: berkas == null ? unduh : pasang,
+                        icon: Icon(berkas == null
+                            ? Icons.download_rounded
+                            : Icons.install_mobile_rounded),
+                        label: Text(berkas == null
+                            ? 'Update sekarang'
+                            : 'Pasang sekarang'),
+                      ),
+                    TextButton(
+                      onPressed: () => Navigator.pop(context),
+                      child: Text(mengunduh ? 'Batal' : 'Nanti saja'),
+                    ),
+                  ],
                 ),
-              ],
-              if (pesan != null) ...[
-                const SizedBox(height: 12),
-                Text(pesan!),
-              ],
+              ),
             ],
           ),
         ),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.pop(context),
-            child: Text(mengunduh ? 'Batal' : 'Nanti'),
-          ),
-          if (!mengunduh)
-            TextButton(
-              onPressed: berkas == null ? unduh : pasang,
-              child: Text(berkas == null ? 'Update' : 'Pasang'),
-            ),
-        ],
       ),
     );
   }

@@ -24,6 +24,8 @@ const menuAwal = [
   'keuangan',
   'tugas',
   'habit',
+  'qr',
+  'fotopdf',
 ];
 
 class Setelan extends ChangeNotifier {

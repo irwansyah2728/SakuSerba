@@ -1,9 +1,11 @@
 import 'package:flutter/material.dart';
 import '../setelan.dart';
 import 'catatan.dart';
+import 'foto_pdf.dart';
 import 'habit.dart';
 import 'keuangan.dart';
 import 'patungan.dart';
+import 'qr.dart';
 import 'sertifikat.dart';
 import 'skor.dart';
 import 'spin.dart';
@@ -72,6 +74,18 @@ final daftarFitur = <String, Fitur>{
     'Centang harian',
     Icons.local_fire_department_rounded,
     (s) => Habit(prefs: s.prefs),
+  ),
+  'qr': Fitur(
+    'Kode QR',
+    'Scan dan buat',
+    Icons.qr_code_rounded,
+    (_) => const KodeQr(),
+  ),
+  'fotopdf': Fitur(
+    'Foto ke PDF',
+    'Gabung banyak foto',
+    Icons.picture_as_pdf_rounded,
+    (_) => const FotoPdf(),
   ),
 };
 
