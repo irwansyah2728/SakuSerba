@@ -1,4 +1,3 @@
 Yang baru:
+- Link bagikan langsung mengunduh aplikasi
 - Tampilan baru gelap dengan aksen biru
-- Pencarian fitur dan aksi cepat
-- Menu bawah: Beranda, Dokumen, Harian

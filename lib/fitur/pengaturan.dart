@@ -145,7 +145,7 @@ class _AturPinState extends State<_AturPin> {
 }
 
 const _linkUnduh =
-    'https://github.com/irwansyah2728/SakuSerba/releases/latest';
+    'https://github.com/irwansyah2728/SakuSerba/releases/latest/download/SakuSerba.apk';
 
 class Pengaturan extends StatelessWidget {
   const Pengaturan({super.key, required this.setelan});

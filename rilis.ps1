@@ -20,6 +20,7 @@ if ($LASTEXITCODE -ne 0) {
 }
 git push -u origin HEAD
 Cek
-gh release create "v$v" $apk --title "v$v" --notes-file CATATAN_UPDATE.txt
+Copy-Item $apk SakuSerba.apk -Force
+gh release create "v$v" $apk SakuSerba.apk --title "v$v" --notes-file CATATAN_UPDATE.txt
 Cek
 Write-Host "Rilis v$v selesai."
