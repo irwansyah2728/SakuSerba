@@ -4,6 +4,7 @@ import 'package:file_selector/file_selector.dart';
 import 'package:flutter/material.dart';
 import 'package:path_provider/path_provider.dart';
 import 'package:share_plus/share_plus.dart';
+import '../pengingat.dart';
 import '../setelan.dart';
 import 'pratinjau.dart';
 import 'simpan.dart';
@@ -72,6 +73,7 @@ class Cadangan extends StatelessWidget {
         if (v is String) await p.setString(k, v);
         if (v is List) await p.setStringList(k, v.cast<String>());
       }
+      await Pengingat.sinkron(p);
       setelan.muatUlang();
       if (context.mounted) pesanSingkat(context, 'Data sudah dipulihkan');
     } catch (_) {

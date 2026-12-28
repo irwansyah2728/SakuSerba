@@ -1,7 +1,3 @@
 Yang baru:
-- Nota / kwitansi PDF
-- Utang piutang dengan tombol tagih WA
-- Surat otomatis: izin, lamaran, pernyataan, kuasa
-- Scan dokumen ke PDF, termasuk ukuran KTP
-- Sertifikat: 8 template, nomor, dan tanggal
-- Backup dan pulihkan data
+- Pengingat notifikasi untuk tugas yang punya tenggat
+- Suara ke teks, bisa langsung diringkas AI

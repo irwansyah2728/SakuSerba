@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'fitur/beranda.dart';
 import 'fitur/kategori.dart';
+import 'pengingat.dart';
 import 'setelan.dart';
 import 'tampilan.dart';
 import 'update.dart';
@@ -20,6 +21,7 @@ class _KerangkaState extends State<Kerangka> {
   void initState() {
     super.initState();
     WidgetsBinding.instance.addPostFrameCallback((_) {
+      Pengingat.sinkron(widget.setelan.prefs);
       if (mounted) cekUpdate(context);
     });
   }
@@ -58,6 +60,7 @@ class _KerangkaState extends State<Kerangka> {
                   'patungan',
                   'spin',
                   'ai',
+                  'suara',
                 ],
               ),
             ],

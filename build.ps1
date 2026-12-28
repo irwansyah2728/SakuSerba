@@ -33,6 +33,47 @@ if (-not (Select-String -Path $m -Pattern "android.permission.CAMERA" -Quiet)) {
   (Get-Content $m) -replace '<application', "<uses-permission android:name=`"android.permission.CAMERA`"/>`n    <application" | Set-Content $m
 }
 
+# desugaring, dibutuhkan paket notifikasi
+$gk = "android\app\build.gradle.kts"
+if (-not (Test-Path $gk)) { Write-Host "File $gk tidak ditemukan."; exit 1 }
+if (-not (Select-String -Path $gk -Pattern "desugar_jdk_libs" -Quiet)) {
+  Add-Content $gk @"
+
+android {
+    compileOptions {
+        isCoreLibraryDesugaringEnabled = true
+    }
+}
+
+dependencies {
+    coreLibraryDesugaring("com.android.tools:desugar_jdk_libs:2.1.4")
+}
+"@
+}
+if (-not (Select-String -Path $m -Pattern "RECORD_AUDIO" -Quiet)) {
+  (Get-Content $m) -replace '<application', "<uses-permission android:name=`"android.permission.RECORD_AUDIO`"/>`n    <application" | Set-Content $m
+}
+if (-not (Select-String -Path $m -Pattern "RECEIVE_BOOT_COMPLETED" -Quiet)) {
+  (Get-Content $m) -replace '<application', "<uses-permission android:name=`"android.permission.POST_NOTIFICATIONS`"/>`n    <uses-permission android:name=`"android.permission.RECEIVE_BOOT_COMPLETED`"/>`n    <application" | Set-Content $m
+}
+if (-not (Select-String -Path $m -Pattern "ScheduledNotificationReceiver" -Quiet)) {
+  $r = @"
+        <receiver android:exported="false" android:name="com.dexterous.flutterlocalnotifications.ScheduledNotificationReceiver" />
+        <receiver android:exported="false" android:name="com.dexterous.flutterlocalnotifications.ScheduledNotificationBootReceiver">
+            <intent-filter>
+                <action android:name="android.intent.action.BOOT_COMPLETED"/>
+                <action android:name="android.intent.action.MY_PACKAGE_REPLACED"/>
+                <action android:name="android.intent.action.QUICKBOOT_POWERON"/>
+            </intent-filter>
+        </receiver>
+    </application>
+"@
+  (Get-Content $m) -replace '</application>', $r | Set-Content $m
+}
+if (-not (Select-String -Path $m -Pattern "android.speech.RecognitionService" -Quiet)) {
+  (Get-Content $m) -replace '</manifest>', "    <queries><intent><action android:name=`"android.speech.RecognitionService`"/></intent></queries>`n</manifest>" | Set-Content $m
+}
+
 "Laporan pengujian SakuSerba v$v" | Out-File laporan.txt
 flutter pub get | Tee-Object -FilePath laporan.txt -Append
 Cek

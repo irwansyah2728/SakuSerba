@@ -27,6 +27,7 @@ const menuAwal = [
   'surat',
   'scan',
   'utang',
+  'suara',
 ];
 
 class Setelan extends ChangeNotifier {

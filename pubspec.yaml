@@ -1,7 +1,7 @@
 name: saku_serba
 description: SakuSerba, aplikasi serbaguna.
 publish_to: 'none'
-version: 1.8.0+20
+version: 1.9.0+21
 
 environment:
   sdk: ^3.6.0
@@ -20,6 +20,9 @@ dependencies:
   barcode: ^2.2.0
   share_plus: '>=11.0.0'
   file_selector: ^1.0.0
+  flutter_local_notifications: '>=22.0.0 <23.0.0'
+  timezone: '>=0.10.0'
+  speech_to_text: ^7.5.0
   mobile_scanner: ^7.4.1
   # printing 6 memakai material_ui, tidak cocok dengan flutter/material
   printing: '>=5.14.0 <6.0.0'

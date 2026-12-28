@@ -11,6 +11,7 @@ import 'qr.dart';
 import 'scan.dart';
 import 'sertifikat.dart';
 import 'spin.dart';
+import 'suara.dart';
 import 'surat.dart';
 import 'tugas.dart';
 import 'utang.dart';
@@ -107,6 +108,12 @@ final daftarFitur = <String, Fitur>{
     'Catat dan tagih',
     Icons.handshake_rounded,
     (s) => Utang(prefs: s.prefs),
+  ),
+  'suara': Fitur(
+    'Suara ke Teks',
+    'Dikte lalu ringkas',
+    Icons.mic_rounded,
+    (s) => SuaraTeks(prefs: s.prefs),
   ),
 };
 

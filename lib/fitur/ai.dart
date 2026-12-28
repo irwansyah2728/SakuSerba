@@ -9,15 +9,18 @@ import 'package:shared_preferences/shared_preferences.dart';
 const _server = 'https://sakuserba-ai.muhziad280316.workers.dev';
 
 class AsistenAi extends StatefulWidget {
-  const AsistenAi({super.key, required this.prefs});
+  const AsistenAi({super.key, required this.prefs, this.awal = ''});
   final SharedPreferences prefs;
+
+  /// Isi awal kotak pesan.
+  final String awal;
 
   @override
   State<AsistenAi> createState() => _AsistenAiState();
 }
 
 class _AsistenAiState extends State<AsistenAi> {
-  final input = TextEditingController();
+  late final input = TextEditingController(text: widget.awal);
   final gulir = ScrollController();
   final pesan = <Map<String, String>>[];
   bool menunggu = false;
