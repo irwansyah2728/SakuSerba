@@ -12,6 +12,7 @@ import '../pengingat.dart';
 import 'cadangan.dart';
 import 'desain.dart';
 import 'tanda_tangan.dart';
+import 'tentang.dart';
 
 void bukaPengaturan(BuildContext context, Setelan setelan) {
   if (ModalRoute.of(context)?.isCurrent != true) return;
@@ -331,53 +332,156 @@ class _Alarm extends StatelessWidget {
   }
 }
 
+Widget _tautan(IconData ikon, String judul, String info, String alamat) {
+  return ListTile(
+    contentPadding: EdgeInsets.zero,
+    leading: Icon(ikon),
+    title: Text(judul),
+    subtitle: Text(info),
+    trailing: const Icon(Icons.open_in_new_rounded, size: 18),
+    onTap: () => launchUrl(
+      Uri.parse(alamat),
+      mode: LaunchMode.externalApplication,
+    ),
+  );
+}
+
+Widget _kartu(List<Widget> isi) => Padding(
+      padding: const EdgeInsets.only(bottom: 14),
+      child: Card(
+        child: Padding(
+          padding: const EdgeInsets.all(16),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: isi,
+          ),
+        ),
+      ),
+    );
+
+Widget _label(String teks) => Padding(
+      padding: const EdgeInsets.only(left: 4, bottom: 8),
+      child: Text(teks, style: const TextStyle(fontWeight: FontWeight.w800)),
+    );
+
 class Pengaturan extends StatelessWidget {
   const Pengaturan({super.key, required this.setelan});
   final Setelan setelan;
 
-  Widget kelompok(BuildContext context, String judul, List<Widget> isi) {
-    return Padding(
-      padding: const EdgeInsets.only(bottom: 20),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          Padding(
-            padding: const EdgeInsets.only(left: 4, bottom: 8),
-            child: Text(
-              judul,
-              style: TextStyle(
-                fontWeight: FontWeight.w800,
-                color: Theme.of(context).colorScheme.primary,
-              ),
+  void buka(BuildContext context, String judul, List<Widget> Function() isi) {
+    Navigator.push(
+      context,
+      MaterialPageRoute<void>(
+        builder: (_) => ListenableBuilder(
+          listenable: setelan,
+          builder: (_, __) => Scaffold(
+            appBar: AppBar(title: Text(judul)),
+            body: ListView(
+              padding: const EdgeInsets.all(20),
+              children: isi(),
             ),
           ),
-          Card(
-            child: Padding(
-              padding: const EdgeInsets.all(16),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                children: isi,
-              ),
-            ),
-          ),
-        ],
+        ),
       ),
     );
   }
 
-  Widget kontak(IconData ikon, String judul, String info, String alamat) {
-    return ListTile(
-      contentPadding: EdgeInsets.zero,
-      leading: Icon(ikon),
-      title: Text(judul),
-      subtitle: Text(info),
-      trailing: const Icon(Icons.open_in_new_rounded, size: 18),
-      onTap: () => launchUrl(
-        Uri.parse(alamat),
-        mode: LaunchMode.externalApplication,
+  Widget menu(IconData ikon, Color warna, String judul, String info,
+      VoidCallback ketuk,
+      {bool titik = false}) {
+    return Padding(
+      padding: const EdgeInsets.only(bottom: 10),
+      child: Card(
+        child: ListTile(
+          contentPadding:
+              const EdgeInsets.symmetric(horizontal: 16, vertical: 6),
+          leading: Badge(
+            isLabelVisible: titik,
+            smallSize: 10,
+            child: CircleAvatar(
+              backgroundColor: warna,
+              child: Icon(ikon, color: Colors.white),
+            ),
+          ),
+          title: Text(judul,
+              style: const TextStyle(fontWeight: FontWeight.w800)),
+          subtitle: Text(info),
+          trailing: const Icon(Icons.chevron_right_rounded),
+          onTap: ketuk,
+        ),
       ),
     );
   }
+
+  List<Widget> isiBagikan(BuildContext context) => [
+        _kartu([
+          _tautan(
+            Icons.share_rounded,
+            'Bagikan lewat WhatsApp',
+            'Kirim link unduh ke teman',
+            'https://wa.me/?text=${Uri.encodeComponent('Coba aplikasi SakuSerba: $_linkUnduh')}',
+          ),
+          ListTile(
+            contentPadding: EdgeInsets.zero,
+            leading: const Icon(Icons.link_rounded),
+            title: const Text('Salin link unduh'),
+            trailing: const Icon(Icons.copy_rounded, size: 18),
+            onTap: () async {
+              final pesan = ScaffoldMessenger.of(context);
+              await Clipboard.setData(const ClipboardData(text: _linkUnduh));
+              pesan.showSnackBar(
+                const SnackBar(content: Text('Link sudah disalin')),
+              );
+            },
+          ),
+        ]),
+      ];
+
+  List<Widget> isiTampilan() => [
+        _kartu([
+          SwitchListTile(
+            contentPadding: EdgeInsets.zero,
+            title: const Text('Mode gelap'),
+            value: setelan.gelap,
+            onChanged: setelan.ubahGelap,
+          ),
+          const SizedBox(height: 8),
+          const Text('Warna tema'),
+          const SizedBox(height: 12),
+          Wrap(
+            spacing: 12,
+            runSpacing: 12,
+            children: [
+              for (var i = 0; i < daftarWarna.length; i++)
+                InkWell(
+                  customBorder: const CircleBorder(),
+                  onTap: () => setelan.ubahWarna(i),
+                  child: CircleAvatar(
+                    backgroundColor: daftarWarna[i],
+                    child: setelan.indeksWarna == i
+                        ? const Icon(Icons.check_rounded, color: Colors.white)
+                        : null,
+                  ),
+                ),
+            ],
+          ),
+        ]),
+      ];
+
+  List<Widget> isiBackup() => [
+        _kartu([
+          Cadangan(setelan: setelan),
+          SwitchListTile(
+            contentPadding: EdgeInsets.zero,
+            title: const Text('Ingatkan backup tiap minggu'),
+            value: setelan.prefs.getBool('ingatBackup') ?? true,
+            onChanged: (v) async {
+              await setelan.prefs.setBool('ingatBackup', v);
+              setelan.muatUlang();
+            },
+          ),
+        ]),
+      ];
 
   @override
   Widget build(BuildContext context) {
@@ -386,97 +490,72 @@ class Pengaturan extends StatelessWidget {
       body: ListView(
         padding: const EdgeInsets.all(20),
         children: [
-          kelompok(context, 'Keamanan', [_AturPin(setelan: setelan)]),
-          kelompok(context, 'Tentang pembuat', [
-            const Text('Dibuat oleh'),
-            const Text(
-              'Muhammad Irwansyah Abdillah',
-              style: TextStyle(fontSize: 17, fontWeight: FontWeight.w800),
-            ),
-            const SizedBox(height: 8),
-            kontak(Icons.chat_rounded, 'WhatsApp', '085122630874',
-                'https://wa.me/6285122630874'),
-            kontak(Icons.camera_alt_rounded, 'Instagram', '@1rwansyah28',
-                'https://www.instagram.com/1rwansyah28'),
-            kontak(Icons.music_note_rounded, 'TikTok', '@irwwn_21',
-                'https://www.tiktok.com/@irwwn_21'),
-          ]),
-          kelompok(context, 'Bagikan aplikasi', [
-            kontak(
-              Icons.share_rounded,
-              'Bagikan lewat WhatsApp',
-              'Kirim link unduh ke teman',
-              'https://wa.me/?text=${Uri.encodeComponent('Coba aplikasi SakuSerba: $_linkUnduh')}',
-            ),
-            ListTile(
-              contentPadding: EdgeInsets.zero,
-              leading: const Icon(Icons.link_rounded),
-              title: const Text('Salin link unduh'),
-              trailing: const Icon(Icons.copy_rounded, size: 18),
-              onTap: () async {
-                final pesan = ScaffoldMessenger.of(context);
-                await Clipboard.setData(const ClipboardData(text: _linkUnduh));
-                pesan.showSnackBar(
-                  const SnackBar(content: Text('Link sudah disalin')),
-                );
-              },
-            ),
-          ]),
-          kelompok(context, 'Profil', [_Profil(setelan: setelan)]),
-          kelompok(context, 'Logo & tanda tangan', [
-            _Dokumen(setelan: setelan),
-          ]),
-          kelompok(context, 'Alarm', [_Alarm(setelan: setelan)]),
-          kelompok(context, 'Backup data', [
-            Cadangan(setelan: setelan),
-            SwitchListTile(
-              contentPadding: EdgeInsets.zero,
-              title: const Text('Ingatkan backup tiap minggu'),
-              value: setelan.prefs.getBool('ingatBackup') ?? true,
-              onChanged: (v) async {
-                await setelan.prefs.setBool('ingatBackup', v);
-                setelan.muatUlang();
-              },
-            ),
-          ]),
-          kelompok(context, 'Tampilan', [
-            SwitchListTile(
-              contentPadding: EdgeInsets.zero,
-              title: const Text('Mode gelap'),
-              value: setelan.gelap,
-              onChanged: setelan.ubahGelap,
-            ),
-            const SizedBox(height: 8),
-            const Text('Warna tema'),
-            const SizedBox(height: 12),
-            Wrap(
-              spacing: 12,
-              runSpacing: 12,
-              children: [
-                for (var i = 0; i < daftarWarna.length; i++)
-                  InkWell(
-                    customBorder: const CircleBorder(),
-                    onTap: () => setelan.ubahWarna(i),
-                    child: CircleAvatar(
-                      backgroundColor: daftarWarna[i],
-                      child: setelan.indeksWarna == i
-                          ? const Icon(Icons.check_rounded,
-                              color: Colors.white)
-                          : null,
+          menu(Icons.lock_rounded, const Color(0xFF2F55D4), 'Kunci aplikasi',
+              'Pasang atau matikan PIN', () {
+            buka(context, 'Kunci aplikasi', () => [
+                  _kartu([_AturPin(setelan: setelan)]),
+                ]);
+          }),
+          menu(Icons.person_rounded, const Color(0xFF6B3FD6),
+              'Tentang pembuat', 'Kontak dan media sosial', () {
+            Navigator.push(
+              context,
+              MaterialPageRoute<void>(builder: (_) => const Tentang()),
+            );
+          }),
+          menu(Icons.share_rounded, const Color(0xFF0E8C6A),
+              'Bagikan aplikasi', 'WhatsApp atau salin link', () {
+            buka(context, 'Bagikan aplikasi', () => isiBagikan(context));
+          }),
+          menu(Icons.badge_rounded, const Color(0xFFE8771E),
+              'Profil & dokumen', 'Foto, nama, logo, tanda tangan', () {
+            buka(context, 'Profil & dokumen', () => [
+                  _label('Profil'),
+                  _kartu([_Profil(setelan: setelan)]),
+                  _label('Logo & tanda tangan'),
+                  _kartu([_Dokumen(setelan: setelan)]),
+                ]);
+          }),
+          menu(Icons.palette_rounded, const Color(0xFFD42F5B), 'Tampilan',
+              'Mode gelap dan warna tema', () {
+            buka(context, 'Tampilan', isiTampilan);
+          }),
+          menu(Icons.alarm_rounded, const Color(0xFFC98A00), 'Alarm',
+              'Suara dan tes alarm', () {
+            buka(context, 'Alarm', () => [
+                  _kartu([_Alarm(setelan: setelan)]),
+                ]);
+          }),
+          menu(Icons.backup_rounded, const Color(0xFF11799A), 'Backup data',
+              'Simpan dan pulihkan', () {
+            buka(context, 'Backup data', isiBackup);
+          }),
+          menu(Icons.feedback_rounded, const Color(0xFF55617A),
+              'Saran & lapor error', 'Kirim lewat WhatsApp', () {
+            buka(context, 'Saran & lapor error', () => [
+                  _kartu([
+                    _tautan(
+                      Icons.chat_rounded,
+                      'Kirim lewat WhatsApp',
+                      'Ceritakan saran atau masalahnya',
+                      'https://wa.me/6285122630874?text=${Uri.encodeComponent('Saran/laporan SakuSerba: ')}',
                     ),
-                  ),
-              ],
+                  ]),
+                ]);
+          }),
+          ValueListenableBuilder<bool>(
+            valueListenable: adaUpdate,
+            builder: (_, ada, __) => menu(
+              Icons.system_update_rounded,
+              const Color(0xFF1537EB),
+              'Versi & update',
+              ada ? 'Ada versi baru' : 'Cek versi terbaru',
+              () => buka(context, 'Versi & update', () => [
+                    _kartu(const [_InfoVersi()]),
+                  ]),
+              titik: ada,
             ),
-          ]),
-          kelompok(context, 'Saran & lapor error', [
-            kontak(
-              Icons.feedback_rounded,
-              'Kirim lewat WhatsApp',
-              'Ceritakan saran atau masalahnya',
-              'https://wa.me/6285122630874?text=${Uri.encodeComponent('Saran/laporan SakuSerba: ')}',
-            ),
-          ]),
-          kelompok(context, 'Versi aplikasi & update', const [_InfoVersi()]),
+          ),
         ],
       ),
     );

@@ -1,7 +1,3 @@
 Yang baru:
-- Alarm berbunyi sampai dimatikan untuk tugas, pengingat, dan jadwal
-- 5 menu bawah dan tombol Asisten AI
-- Beranda baru: foto profil, agenda hari ini, ringkasan uang
-- Ikon menu dan logo dokumen lebih besar
-- Profil, logo dan tanda tangan tersimpan, tes alarm
-- Animasi intro, confetti, dan halaman update baru
+- Pengaturan dirapikan menjadi menu per kelompok
+- Tentang pembuat dengan latar video
