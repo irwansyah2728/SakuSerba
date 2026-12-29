@@ -27,15 +27,6 @@ class Latar extends StatelessWidget {
   }
 }
 
-const _gradasi = [
-  [Color(0xFF4FA9FF), Color(0xFF2F55D4)],
-  [Color(0xFFFFC14D), Color(0xFFE8771E)],
-  [Color(0xFF3FD6A0), Color(0xFF0E8C6A)],
-  [Color(0xFFFF7E8E), Color(0xFFD42F5B)],
-  [Color(0xFFB48CFF), Color(0xFF6B3FD6)],
-  [Color(0xFF45D0E0), Color(0xFF11799A)],
-];
-
 /// Ikon fitur besar dengan warna sendiri.
 class IkonFitur extends StatelessWidget {
   const IkonFitur({super.key, required this.id, this.sisi = 68});
@@ -45,7 +36,12 @@ class IkonFitur extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final i = menuAwal.indexOf(id);
-    final warna = _gradasi[(i < 0 ? 0 : i) % _gradasi.length];
+    // sudut emas, supaya warna antar fitur berjauhan
+    final sudut = ((i < 0 ? 0 : i) * 137.508 + 210) % 360;
+    final warna = [
+      HSLColor.fromAHSL(1, sudut, 0.75, 0.62).toColor(),
+      HSLColor.fromAHSL(1, (sudut + 25) % 360, 0.7, 0.4).toColor(),
+    ];
     return Container(
       width: sisi,
       height: sisi,

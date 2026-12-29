@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+import 'laporan.dart';
 import 'setelan.dart';
 import 'splash.dart';
 import 'tema.dart';
@@ -7,6 +8,7 @@ import 'tema.dart';
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
   final prefs = await SharedPreferences.getInstance();
+  Laporan.pasang(prefs);
   runApp(MyApp(setelan: Setelan(prefs)));
 }
 

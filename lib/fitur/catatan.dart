@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+import '../efek.dart';
 
 class Catatan extends StatefulWidget {
   const Catatan({super.key, required this.prefs});
@@ -30,6 +31,26 @@ class _CatatanState extends State<Catatan> {
     setState(() => isi.insert(0, teks));
     input.clear();
     simpan();
+    centang(context);
+  }
+
+  Future<void> ubah(int i) async {
+    final baru = await ubahIsian(context, 'Ubah catatan', [('Isi', isi[i])]);
+    if (baru == null || baru.first.trim().isEmpty || !mounted) return;
+    setState(() => isi[i] = baru.first.trim());
+    simpan();
+    centang(context);
+  }
+
+  void hapus(int i) {
+    final lama = isi[i];
+    setState(() => isi.removeAt(i));
+    simpan();
+    tawarkanUrung(context, () {
+      if (!mounted) return;
+      setState(() => isi.insert(i.clamp(0, isi.length), lama));
+      simpan();
+    });
   }
 
   @override
@@ -85,12 +106,10 @@ class _CatatanState extends State<Catatan> {
                         child: ListTile(
                           leading: const Icon(Icons.description_rounded),
                           title: Text(isi[tampil[i]]),
+                          onTap: () => ubah(tampil[i]),
                           trailing: IconButton(
                             icon: const Icon(Icons.delete_outline_rounded),
-                            onPressed: () {
-                              setState(() => isi.removeAt(tampil[i]));
-                              simpan();
-                            },
+                            onPressed: () => hapus(tampil[i]),
                           ),
                         ),
                       ),

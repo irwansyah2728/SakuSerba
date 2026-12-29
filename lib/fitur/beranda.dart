@@ -14,6 +14,14 @@ const _namaHari = [
   'Senin', 'Selasa', 'Rabu', 'Kamis', 'Jumat', 'Sabtu', 'Minggu', //
 ];
 
+String _jam(DateTime d) {
+  final jam = '${d.hour.toString().padLeft(2, '0')}:'
+      '${d.minute.toString().padLeft(2, '0')}';
+  return d.day == DateTime.now().day
+      ? jam
+      : '${_namaHari[d.weekday - 1]} $jam';
+}
+
 class Beranda extends StatefulWidget {
   const Beranda({super.key, required this.setelan});
   final Setelan setelan;
@@ -53,25 +61,45 @@ class _BerandaState extends State<Beranda> {
         (t['d'] as String).compareTo(hari(kini)) <= 0);
     final jadwal =
         bacaData(p, 'jadwal').where((j) => j['h'] == kini.weekday - 1);
-    final jamKini = '${kini.hour.toString().padLeft(2, '0')}:'
-        '${kini.minute.toString().padLeft(2, '0')}';
-    final rutin = bacaData(p, 'rutin').where((r) => r['a'] == true).toList()
-      ..sort((a, b) => (a['j'] as String).compareTo(b['j'] as String));
-    final berikut = [
-      ...rutin.where((r) => (r['j'] as String).compareTo(jamKini) > 0),
-      ...rutin,
-    ];
+    final nanti = <(DateTime, String)>[];
+    for (final t in bacaData(p, 'tugas')) {
+      final kapan = Pengingat.waktu(t);
+      if (t['s'] != true && kapan != null) nanti.add((kapan, '${t['t']}'));
+    }
+    for (var i = 0; i < 8; i++) {
+      final tgl = DateTime(kini.year, kini.month, kini.day + i);
+      for (final r in bacaData(p, 'rutin')) {
+        final j = Pengingat.jamMulai('${r['j']}');
+        if (r['a'] == true && j != null) {
+          nanti.add((
+            DateTime(tgl.year, tgl.month, tgl.day, j.$1, j.$2),
+            '${r['n']}'
+          ));
+        }
+      }
+      for (final x in bacaData(p, 'jadwal')) {
+        final j = Pengingat.jamMulai('${x['j']}');
+        if (x['g'] == true && x['h'] == tgl.weekday - 1 && j != null) {
+          nanti.add((
+            DateTime(tgl.year, tgl.month, tgl.day, j.$1, j.$2),
+            '${x['m']}'
+          ));
+        }
+      }
+    }
+    nanti.removeWhere((x) => !x.$1.isAfter(kini));
+    nanti.sort((a, b) => a.$1.compareTo(b.$1));
     return [
       for (final t in tugas.take(3))
         (Icons.task_alt_rounded, 'Tugas: ${t['t']}'),
       for (final j in jadwal.take(3))
         (Icons.calendar_month_rounded, '${j['j']} ${j['m']}'),
-      if (berikut.isNotEmpty)
+      if (nanti.isNotEmpty)
         (
           Pengingat.pakaiAlarm(p)
               ? Icons.alarm_rounded
               : Icons.notifications_rounded,
-          'Berikutnya ${berikut.first['j']} ${berikut.first['n']}',
+          'Berikutnya ${_jam(nanti.first.$1)} ${nanti.first.$2}',
         ),
     ];
   }

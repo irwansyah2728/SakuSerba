@@ -3,6 +3,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 import 'package:url_launcher/url_launcher.dart';
 import 'pratinjau.dart';
 import 'simpan.dart';
+import '../efek.dart';
 
 class Utang extends StatefulWidget {
   const Utang({super.key, required this.prefs});
@@ -92,6 +93,37 @@ class _UtangState extends State<Utang> {
           'd': hari(DateTime.now()),
         }));
     simpan();
+    centang(context);
+  }
+
+  Future<void> ubah(Map<String, dynamic> d) async {
+    final baru = await ubahIsian(context, 'Ubah catatan', [
+      ('Nama', d['n'] as String),
+      ('Jumlah (Rp)', '${d['j']}'),
+      ('No. WA', d['w'] as String),
+      ('Keterangan', d['k'] as String),
+    ]);
+    if (baru == null || !mounted) return;
+    if (baru[0].trim().isEmpty || angka(baru[1]) <= 0) return;
+    setState(() {
+      d['n'] = baru[0].trim();
+      d['j'] = angka(baru[1]);
+      d['w'] = baru[2];
+      d['k'] = baru[3].trim();
+    });
+    simpan();
+    centang(context);
+  }
+
+  void hapus(int i) {
+    final lama = data[i];
+    setState(() => data.removeAt(i));
+    simpan();
+    tawarkanUrung(context, () {
+      if (!mounted) return;
+      setState(() => data.insert(i.clamp(0, data.length), lama));
+      simpan();
+    });
   }
 
   Future<void> tagih(Map<String, dynamic> d) async {
@@ -130,6 +162,7 @@ class _UtangState extends State<Utang> {
           for (var i = 0; i < data.length; i++)
             Card(
               child: ListTile(
+                onTap: () => ubah(data[i]),
                 leading: Checkbox(
                   value: data[i]['l'] == true,
                   onChanged: (v) {
@@ -161,10 +194,7 @@ class _UtangState extends State<Utang> {
                     IconButton(
                       tooltip: 'Hapus',
                       icon: const Icon(Icons.delete_outline_rounded),
-                      onPressed: () {
-                        setState(() => data.removeAt(i));
-                        simpan();
-                      },
+                      onPressed: () => hapus(i),
                     ),
                   ],
                 ),

@@ -1,5 +1,6 @@
 Yang baru:
-- Halaman Info SakuSerba dengan tampilan baru dan foto pembuat
-- Ikon asli WhatsApp, Instagram, TikTok, dan bagikan
-- Video tampil utuh dan animasi intro baru
-- Pilihan pemberitahuan pembaruan
+- Catatan, tugas, jadwal, keuangan, dan utang bisa diubah
+- Tombol Urungkan setelah menghapus
+- Keuangan: kategori, filter bulan, rekap PDF
+- Surat tambahan dan terbilang di nota
+- Laporan crash dan warna ikon baru

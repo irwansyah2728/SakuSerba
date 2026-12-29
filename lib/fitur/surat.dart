@@ -37,6 +37,61 @@ final _jenis = [
     ],
   ),
   _Jenis(
+    'Izin sakit',
+    ['Nama siswa', 'Kelas', 'Ditujukan kepada', 'Lama izin', 'Nama orang tua'],
+    'SURAT IZIN SAKIT',
+    (v) => [
+      'Kepada Yth. ${v[2]}\ndi tempat',
+      'Dengan hormat,',
+      'Saya, ${v[4]}, orang tua/wali dari:\nNama: ${v[0]}\nKelas: ${v[1]}',
+      'Memberitahukan bahwa anak kami tidak dapat mengikuti pelajaran selama '
+          '${v[3]} karena sakit.',
+      'Atas perhatian dan izinnya, kami ucapkan terima kasih.',
+    ],
+  ),
+  _Jenis(
+    'Keterangan usaha',
+    ['Nama pemilik', 'NIK', 'Alamat', 'Nama usaha', 'Jenis usaha', 'Sejak'],
+    'SURAT PERNYATAAN MEMILIKI USAHA',
+    (v) => [
+      'Saya yang bertanda tangan di bawah ini:\nNama: ${v[0]}\n'
+          'NIK: ${v[1]}\nAlamat: ${v[2]}',
+      'Menyatakan bahwa saya memiliki usaha ${v[3]} di bidang ${v[4]} yang '
+          'berjalan sejak ${v[5]}.',
+      'Demikian pernyataan ini saya buat dengan sebenarnya.',
+    ],
+  ),
+  _Jenis(
+    'Peminjaman',
+    ['Nama', 'Jabatan / kelas', 'Ditujukan kepada', 'Barang / tempat',
+      'Waktu pakai', 'Keperluan'],
+    'SURAT PEMINJAMAN',
+    (v) => [
+      'Kepada Yth. ${v[2]}\ndi tempat',
+      'Dengan hormat,',
+      'Saya yang bertanda tangan di bawah ini:\nNama: ${v[0]}\n'
+          'Jabatan / kelas: ${v[1]}',
+      'Bermaksud meminjam ${v[3]} pada ${v[4]} untuk keperluan ${v[5]}. Kami '
+          'akan menjaga dan mengembalikannya dalam keadaan baik.',
+      'Atas perhatian dan izinnya, saya ucapkan terima kasih.',
+    ],
+  ),
+  _Jenis(
+    'Pengunduran diri',
+    ['Nama', 'Jabatan', 'Nama perusahaan', 'Tanggal berhenti'],
+    'SURAT PENGUNDURAN DIRI',
+    (v) => [
+      'Kepada Yth. Pimpinan ${v[2]}\ndi tempat',
+      'Dengan hormat,',
+      'Saya yang bertanda tangan di bawah ini:\nNama: ${v[0]}\n'
+          'Jabatan: ${v[1]}',
+      'Dengan ini mengajukan pengunduran diri dari ${v[2]} terhitung mulai '
+          '${v[3]}.',
+      'Terima kasih atas kesempatan dan bimbingan selama saya bekerja. Mohon '
+          'maaf apabila ada kekurangan.',
+    ],
+  ),
+  _Jenis(
     'Lamaran',
     [
       'Nama',

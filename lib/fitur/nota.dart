@@ -9,6 +9,31 @@ import 'desain.dart';
 import 'pratinjau.dart';
 import 'simpan.dart';
 
+/// Angka menjadi tulisan, contoh 1500 = seribu lima ratus.
+String terbilang(int n) {
+  const s = [
+    '', 'satu', 'dua', 'tiga', 'empat', 'lima', 'enam', 'tujuh', 'delapan', //
+    'sembilan', 'sepuluh', 'sebelas',
+  ];
+  String sambung(String a, int sisa) =>
+      sisa == 0 ? a : '$a ${terbilang(sisa)}';
+  if (n < 12) return s[n];
+  if (n < 20) return '${s[n - 10]} belas';
+  if (n < 100) return sambung('${s[n ~/ 10]} puluh', n % 10);
+  if (n < 200) return sambung('seratus', n - 100);
+  if (n < 1000) return sambung('${s[n ~/ 100]} ratus', n % 100);
+  if (n < 2000) return sambung('seribu', n - 1000);
+  if (n < 1000000) return sambung('${terbilang(n ~/ 1000)} ribu', n % 1000);
+  if (n < 1000000000) {
+    return sambung('${terbilang(n ~/ 1000000)} juta', n % 1000000);
+  }
+  if (n < 1000000000000) {
+    return sambung('${terbilang(n ~/ 1000000000)} miliar', n % 1000000000);
+  }
+  return sambung(
+      '${terbilang(n ~/ 1000000000000)} triliun', n % 1000000000000);
+}
+
 class _Barang {
   _Barang(this.nama, this.jumlah, this.harga);
   final String nama;
@@ -171,6 +196,10 @@ class _NotaState extends State<Nota> {
           ),
           pw.SizedBox(height: 10),
           baris('TOTAL', rupiah(total), tebal: true),
+          if (total > 0)
+            pw.Text('Terbilang: ${terbilang(total)} rupiah',
+                style: pw.TextStyle(
+                    fontSize: 10, fontStyle: pw.FontStyle.italic)),
           if (dibayar > 0) ...[
             baris('Bayar', rupiah(dibayar)),
             baris(

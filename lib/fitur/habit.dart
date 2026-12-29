@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'simpan.dart';
+import '../efek.dart';
 
 class Habit extends StatefulWidget {
   const Habit({super.key, required this.prefs});
@@ -28,6 +29,7 @@ class _HabitState extends State<Habit> {
     setState(() => data.add({'n': t, 'h': <String>[]}));
     input.clear();
     simpan();
+    centang(context);
   }
 
   int streak(List<String> h) {
@@ -58,8 +60,14 @@ class _HabitState extends State<Habit> {
         trailing: IconButton(
           icon: const Icon(Icons.delete_outline_rounded),
           onPressed: () {
+            final lama = data[i];
             setState(() => data.removeAt(i));
             simpan();
+            tawarkanUrung(context, () {
+              if (!mounted) return;
+              setState(() => data.insert(i.clamp(0, data.length), lama));
+              simpan();
+            });
           },
         ),
       ),

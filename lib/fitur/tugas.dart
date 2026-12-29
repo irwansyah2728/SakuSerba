@@ -70,6 +70,45 @@ class _TugasState extends State<Tugas> {
     centang(context);
   }
 
+  Future<void> ubah(Map<String, dynamic> t) async {
+    final baru = await ubahIsian(context, 'Ubah tugas', [
+      ('Tugas', t['t'] as String),
+      ('Tanggal (tahun-bulan-hari)', t['d'] as String? ?? ''),
+      ('Jam (contoh 08:00)', t['d'] == null ? '' : '${t['j'] ?? '08:00'}'),
+    ]);
+    if (baru == null || baru[0].trim().isEmpty || !mounted) return;
+    final tanggal = baru[1].trim();
+    final j = Pengingat.jamMulai(baru[2]);
+    final jamBaru = j == null
+        ? '08:00'
+        : '${j.$1.toString().padLeft(2, '0')}:'
+            '${j.$2.toString().padLeft(2, '0')}';
+    if (tanggal.isNotEmpty &&
+        DateTime.tryParse('$tanggal $jamBaru:00') == null) {
+      ScaffoldMessenger.of(context).showSnackBar(const SnackBar(
+          content: Text('Tanggal salah, contoh 2027-01-31')));
+      return;
+    }
+    setState(() {
+      t['t'] = baru[0].trim();
+      t['d'] = tanggal.isEmpty ? null : tanggal;
+      t['j'] = jamBaru;
+    });
+    simpan();
+    centang(context);
+  }
+
+  void hapus(int i) {
+    final lama = data[i];
+    setState(() => data.removeAt(i));
+    simpan();
+    tawarkanUrung(context, () {
+      if (!mounted) return;
+      setState(() => data.insert(i.clamp(0, data.length), lama));
+      simpan();
+    });
+  }
+
   @override
   Widget build(BuildContext context) {
     return Scaffold(
@@ -121,12 +160,20 @@ class _TugasState extends State<Tugas> {
               subtitle: data[i]['d'] == null
                   ? null
                   : Text('Tenggat ${data[i]['d']} ${data[i]['j'] ?? '08:00'}'),
-              secondary: IconButton(
-                icon: const Icon(Icons.delete_outline_rounded),
-                onPressed: () {
-                  setState(() => data.removeAt(i));
-                  simpan();
-                },
+              secondary: Row(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  IconButton(
+                    tooltip: 'Ubah',
+                    icon: const Icon(Icons.edit_rounded),
+                    onPressed: () => ubah(data[i]),
+                  ),
+                  IconButton(
+                    tooltip: 'Hapus',
+                    icon: const Icon(Icons.delete_outline_rounded),
+                    onPressed: () => hapus(i),
+                  ),
+                ],
               ),
               onChanged: (v) {
                 setState(() => data[i]['s'] = v == true);

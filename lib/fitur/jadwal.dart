@@ -105,6 +105,34 @@ class _JadwalState extends State<Jadwal> {
     await simpan();
   }
 
+  Future<void> ubah(Map<String, dynamic> d) async {
+    final baru = await ubahIsian(context, 'Ubah jadwal', [
+      ('Pelajaran / matkul', d['m'] as String),
+      ('Jam (contoh 07.30-09.00)', d['j'] as String),
+      ('Ruang / pengajar', d['r'] as String),
+    ]);
+    if (baru == null || baru[0].trim().isEmpty || !mounted) return;
+    setState(() {
+      d['m'] = baru[0].trim();
+      d['j'] = baru[1].trim();
+      d['r'] = baru[2].trim();
+      data.sort((a, b) => (a['j'] as String).compareTo(b['j'] as String));
+    });
+    centang(context);
+    await simpan();
+  }
+
+  void hapus(Map<String, dynamic> d) {
+    final i = data.indexOf(d);
+    setState(() => data.removeAt(i));
+    simpan();
+    tawarkanUrung(context, () {
+      if (!mounted) return;
+      setState(() => data.insert(i.clamp(0, data.length), d));
+      simpan();
+    });
+  }
+
   @override
   Widget build(BuildContext context) {
     return Scaffold(
@@ -135,11 +163,9 @@ class _JadwalState extends State<Jadwal> {
                         : null,
                     trailing: IconButton(
                       icon: const Icon(Icons.delete_outline_rounded),
-                      onPressed: () {
-                        setState(() => data.remove(d));
-                        simpan();
-                      },
+                      onPressed: () => hapus(d),
                     ),
+                    onTap: () => ubah(d),
                   ),
                 ),
             ],

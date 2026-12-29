@@ -10,7 +10,7 @@ import 'pratinjau.dart';
 import 'simpan.dart';
 
 /// PIN dan penanda perangkat tidak ikut dicadangkan.
-const _tidakIkut = ['pin', 'idAi'];
+const _tidakIkut = ['pin', 'idAi', 'crashTunda'];
 
 class Cadangan extends StatelessWidget {
   const Cadangan({super.key, required this.setelan});

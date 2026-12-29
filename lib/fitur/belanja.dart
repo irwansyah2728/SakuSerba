@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'pratinjau.dart';
 import 'simpan.dart';
+import '../efek.dart';
 
 class Belanja extends StatefulWidget {
   const Belanja({super.key, required this.prefs});
@@ -32,6 +33,7 @@ class _BelanjaState extends State<Belanja> {
     nama.clear();
     harga.clear();
     simpan();
+    centang(context);
   }
 
   @override
@@ -85,8 +87,18 @@ class _BelanjaState extends State<Belanja> {
           if (data.any((d) => d['s'] == true))
             TextButton(
               onPressed: () {
+                final lama = [...data];
                 setState(() => data.removeWhere((d) => d['s'] == true));
                 simpan();
+                tawarkanUrung(context, () {
+                  if (!mounted) return;
+                  setState(() {
+                    data
+                      ..clear()
+                      ..addAll(lama);
+                  });
+                  simpan();
+                });
               },
               child: const Text('Hapus yang sudah dibeli'),
             ),

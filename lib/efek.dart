@@ -131,3 +131,57 @@ class _Confetti extends CustomPainter {
   @override
   bool shouldRepaint(_Confetti lama) => lama.v != v;
 }
+
+/// Pesan "Dihapus" dengan tombol Urungkan.
+void tawarkanUrung(BuildContext context, VoidCallback kembalikan) {
+  ScaffoldMessenger.of(context)
+    ..hideCurrentSnackBar()
+    ..showSnackBar(SnackBar(
+      content: const Text('Dihapus'),
+      persist: false,
+      duration: const Duration(seconds: 5),
+      action: SnackBarAction(label: 'Urungkan', onPressed: kembalikan),
+    ));
+}
+
+/// Kotak ubah data. Mengembalikan isian baru, atau null kalau batal.
+Future<List<String>?> ubahIsian(
+  BuildContext context,
+  String judul,
+  List<(String, String)> isian,
+) {
+  final nilai = [for (final i in isian) i.$2];
+  return showDialog<List<String>>(
+    context: context,
+    builder: (dialog) => AlertDialog(
+      title: Text(judul),
+      content: SingleChildScrollView(
+        child: Column(
+          children: [
+            for (var i = 0; i < isian.length; i++)
+              Padding(
+                padding: const EdgeInsets.only(bottom: 12),
+                child: TextFormField(
+                  initialValue: nilai[i],
+                  minLines: 1,
+                  maxLines: 6,
+                  onChanged: (v) => nilai[i] = v,
+                  decoration: InputDecoration(labelText: isian[i].$1),
+                ),
+              ),
+          ],
+        ),
+      ),
+      actions: [
+        TextButton(
+          onPressed: () => Navigator.pop(dialog),
+          child: const Text('Batal'),
+        ),
+        TextButton(
+          onPressed: () => Navigator.pop(dialog, nilai),
+          child: const Text('Simpan'),
+        ),
+      ],
+    ),
+  );
+}

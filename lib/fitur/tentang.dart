@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:font_awesome_flutter/font_awesome_flutter.dart';
 import 'package:url_launcher/url_launcher.dart';
 import 'package:video_player/video_player.dart';
+import '../laporan.dart';
 import '../setelan.dart';
 import '../tema.dart';
 import '../update.dart';
@@ -48,7 +49,7 @@ class _TentangState extends State<Tentang> {
       child: Column(
         children: [
           Material(
-            color: const Color(0xFFEDEAE6),
+            color: const Color(0xFFF0F1F4),
             shape: const CircleBorder(),
             child: InkWell(
               customBorder: const CircleBorder(),
@@ -184,7 +185,7 @@ class _TentangState extends State<Tentang> {
                 child: Column(
                   children: [
                     ListTile(
-                      leading: ikonKotak(Icons.cloud_download_rounded),
+                      leading: ikonKotak(Icons.cloud_download_outlined),
                       title: const Text('Cari versi baru'),
                       trailing: const Icon(Icons.chevron_right_rounded),
                       onTap: () =>
@@ -192,9 +193,11 @@ class _TentangState extends State<Tentang> {
                     ),
                     const Divider(height: 1, indent: 72),
                     SwitchListTile(
-                      secondary: ikonKotak(Icons.notifications_rounded),
+                      secondary: ikonKotak(Icons.notifications_none_rounded),
                       title: const Text('Beri tahu saat ada pembaruan'),
                       value: prefs.getBool('beriTahuUpdate') ?? true,
+                      activeThumbColor: Colors.white,
+                      activeTrackColor: const Color(0xFF30D158),
                       onChanged: (v) async {
                         await prefs.setBool('beriTahuUpdate', v);
                         if (mounted) setState(() {});
@@ -205,13 +208,40 @@ class _TentangState extends State<Tentang> {
               ),
               judulKelompok('Laporan'),
               Card(
-                child: ListTile(
-                  leading: ikonKotak(Icons.error_outline_rounded),
-                  title: const Text('Laporkan masalah'),
-                  subtitle: const Text('Kirim lewat WhatsApp'),
-                  trailing: const Icon(Icons.chevron_right_rounded),
-                  onTap: () => buka(
-                      'https://wa.me/6285122630874?text=${Uri.encodeComponent('Laporan masalah SakuSerba: ')}'),
+                child: Column(
+                  children: [
+                    ListTile(
+                      leading: ikonKotak(Icons.error_outline_rounded),
+                      title: const Text('Laporkan masalah'),
+                      trailing: const Icon(Icons.chevron_right_rounded),
+                      onTap: () => buka(
+                          'https://wa.me/6285122630874?text=${Uri.encodeComponent('Laporan masalah SakuSerba: ')}'),
+                    ),
+                    const Divider(height: 1, indent: 72),
+                    PopupMenuButton<int>(
+                      tooltip: 'Laporan crash',
+                      onSelected: (v) async {
+                        await prefs.setInt('lapor', v);
+                        if (v == 2) await prefs.remove('crashTunda');
+                        if (v == 0) Laporan.kirim(prefs);
+                        if (mounted) setState(() {});
+                      },
+                      itemBuilder: (_) => [
+                        for (var i = 0; i < Laporan.pilihan.length; i++)
+                          CheckedPopupMenuItem(
+                            value: i,
+                            checked: Laporan.mode(prefs) == i,
+                            child: Text(Laporan.pilihan[i]),
+                          ),
+                      ],
+                      child: ListTile(
+                        leading: ikonKotak(Icons.bug_report_outlined),
+                        title: const Text('Laporan crash'),
+                        subtitle: Text(Laporan.pilihan[Laporan.mode(prefs)]),
+                        trailing: const Icon(Icons.unfold_more_rounded),
+                      ),
+                    ),
+                  ],
                 ),
               ),
             ],
