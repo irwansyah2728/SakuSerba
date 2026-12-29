@@ -1,3 +1,5 @@
 Yang baru:
-- Video di Tentang pembuat tampil utuh
-- Animasi intro baru yang lebih hidup
+- Halaman Info SakuSerba dengan tampilan baru dan foto pembuat
+- Ikon asli WhatsApp, Instagram, TikTok, dan bagikan
+- Video tampil utuh dan animasi intro baru
+- Pilihan pemberitahuan pembaruan

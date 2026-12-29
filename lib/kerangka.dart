@@ -48,7 +48,11 @@ class _KerangkaState extends State<Kerangka> {
     WidgetsBinding.instance.addPostFrameCallback((_) async {
       Pengingat.sinkron(widget.setelan.prefs);
       await cekSelesaiUpdate(context, widget.setelan.prefs);
-      if (mounted) cekUpdate(context, prefs: widget.setelan.prefs);
+      final beriTahu =
+          widget.setelan.prefs.getBool('beriTahuUpdate') ?? true;
+      if (mounted && beriTahu) {
+        cekUpdate(context, prefs: widget.setelan.prefs);
+      }
     });
   }
 

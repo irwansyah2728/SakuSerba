@@ -1,7 +1,7 @@
 name: saku_serba
 description: SakuSerba, aplikasi serbaguna.
 publish_to: 'none'
-version: 1.14.0+26
+version: 1.16.0+28
 
 environment:
   sdk: ^3.6.0
@@ -25,6 +25,7 @@ dependencies:
   speech_to_text: ^7.5.0
   mobile_scanner: ^7.4.1
   video_player: ^2.9.0
+  font_awesome_flutter: ^11.0.0
   # printing 6 memakai material_ui, tidak cocok dengan flutter/material
   printing: '>=5.14.0 <6.0.0'
 
@@ -37,6 +38,7 @@ flutter:
   uses-material-design: true
   assets:
     - assets/logo.png
+    - assets/pembuat.jpg
     - assets/tpl/
     - assets/video/
   fonts:

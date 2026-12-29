@@ -500,7 +500,7 @@ class Pengaturan extends StatelessWidget {
               'Tentang pembuat', 'Kontak dan media sosial', () {
             Navigator.push(
               context,
-              MaterialPageRoute<void>(builder: (_) => const Tentang()),
+              MaterialPageRoute<void>(builder: (_) => Tentang(setelan: setelan)),
             );
           }),
           menu(Icons.share_rounded, const Color(0xFF0E8C6A),

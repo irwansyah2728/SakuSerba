@@ -1,10 +1,15 @@
 import 'package:flutter/material.dart';
+import 'package:font_awesome_flutter/font_awesome_flutter.dart';
 import 'package:url_launcher/url_launcher.dart';
 import 'package:video_player/video_player.dart';
+import '../setelan.dart';
+import '../tema.dart';
+import '../update.dart';
 
-/// Tentang pembuat, dengan video di bagian atas.
+/// Info aplikasi dan pembuatnya, dengan video sebagai banner.
 class Tentang extends StatefulWidget {
-  const Tentang({super.key});
+  const Tentang({super.key, required this.setelan});
+  final Setelan setelan;
 
   @override
   State<Tentang> createState() => _TentangState();
@@ -38,70 +43,179 @@ class _TentangState extends State<Tentang> {
     super.dispose();
   }
 
-  Widget kontak(IconData ikon, String judul, String info, String alamat) {
-    return Card(
-      color: Colors.white.withValues(alpha: 0.1),
-      margin: const EdgeInsets.only(bottom: 10),
-      child: ListTile(
-        iconColor: Colors.white,
-        textColor: Colors.white,
-        leading: Icon(ikon),
-        title: Text(judul),
-        subtitle: Text(info),
-        trailing: const Icon(Icons.open_in_new_rounded, size: 18),
-        onTap: () => launchUrl(
-          Uri.parse(alamat),
-          mode: LaunchMode.externalApplication,
+  Widget bulat(Widget ikon, String label, VoidCallback ketuk) {
+    return Expanded(
+      child: Column(
+        children: [
+          Material(
+            color: const Color(0xFFEDEAE6),
+            shape: const CircleBorder(),
+            child: InkWell(
+              customBorder: const CircleBorder(),
+              onTap: ketuk,
+              child: Padding(
+                padding: const EdgeInsets.all(14),
+                child: SizedBox(
+                  width: 26,
+                  height: 26,
+                  child: Center(child: ikon),
+                ),
+              ),
+            ),
+          ),
+          const SizedBox(height: 8),
+          Text(label, style: const TextStyle(fontSize: 12)),
+        ],
+      ),
+    );
+  }
+
+  void buka(String alamat) =>
+      launchUrl(Uri.parse(alamat), mode: LaunchMode.externalApplication);
+
+  Widget judulKelompok(String teks) => Padding(
+        padding: const EdgeInsets.fromLTRB(8, 22, 8, 8),
+        child: Text(teks,
+            style: const TextStyle(
+                color: Colors.white60, fontWeight: FontWeight.w800)),
+      );
+
+  Widget ikonKotak(IconData ikon) => Container(
+        padding: const EdgeInsets.all(8),
+        decoration: BoxDecoration(
+          color: const Color(0xFF777C84),
+          borderRadius: BorderRadius.circular(10),
         ),
+        child: Icon(ikon, size: 22, color: Colors.white),
+      );
+
+  Widget kartuProfil() {
+    return Card(
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Stack(
+            clipBehavior: Clip.none,
+            children: [
+              // seluruh gambar video tampil, tidak dipotong
+              AspectRatio(
+                aspectRatio: siap ? video.value.aspectRatio : 16 / 9,
+                child: siap
+                    ? VideoPlayer(video)
+                    : const ColoredBox(color: Colors.black),
+              ),
+              const Positioned(
+                left: 16,
+                bottom: -36,
+                child: CircleAvatar(
+                  radius: 42,
+                  backgroundColor: Color(0xFF11141C),
+                  child: CircleAvatar(
+                    radius: 39,
+                    backgroundImage: AssetImage('assets/pembuat.jpg'),
+                  ),
+                ),
+              ),
+            ],
+          ),
+          const SizedBox(height: 48),
+          const Padding(
+            padding: EdgeInsets.symmetric(horizontal: 18),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  'Muhammad Irwansyah Abdillah',
+                  style: TextStyle(fontSize: 21, fontWeight: FontWeight.w800),
+                ),
+                Text('Pembuat SakuSerba',
+                    style: TextStyle(color: Colors.white60)),
+              ],
+            ),
+          ),
+          const SizedBox(height: 18),
+          Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              bulat(const FaIcon(FontAwesomeIcons.whatsapp,
+                  size: 25, color: Color(0xFF16181D)),
+                  'WhatsApp',
+                  () => buka('https://wa.me/6285122630874')),
+              bulat(const FaIcon(FontAwesomeIcons.instagram,
+                  size: 25, color: Color(0xFF16181D)),
+                  'Instagram',
+                  () => buka('https://www.instagram.com/1rwansyah28')),
+              bulat(const FaIcon(FontAwesomeIcons.tiktok,
+                  size: 25, color: Color(0xFF16181D)),
+                  'TikTok',
+                  () => buka('https://www.tiktok.com/@irwwn_21')),
+              bulat(
+                  const FaIcon(FontAwesomeIcons.shareNodes,
+                  size: 25, color: Color(0xFF16181D)),
+                  'Bagikan',
+                  () => buka(
+                      'https://wa.me/?text=${Uri.encodeComponent('Coba aplikasi SakuSerba: https://github.com/irwansyah2728/SakuSerba/releases/latest/download/SakuSerba.apk')}')),
+            ],
+          ),
+          const SizedBox(height: 18),
+        ],
       ),
     );
   }
 
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
-      backgroundColor: Colors.black,
-      appBar: AppBar(
-        backgroundColor: Colors.black,
-        foregroundColor: Colors.white,
-        title: const Text('Tentang pembuat'),
-      ),
-      body: SafeArea(
-        child: ListView(
-          children: [
-            // seluruh gambar video tampil, tidak dipotong
-            AspectRatio(
-              aspectRatio: siap ? video.value.aspectRatio : 16 / 9,
-              child: siap ? VideoPlayer(video) : null,
-            ),
-            Padding(
-              padding: const EdgeInsets.all(20),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                children: [
-                  const Text('Dibuat oleh',
-                      textAlign: TextAlign.center,
-                      style: TextStyle(color: Colors.white70)),
-                  const Text(
-                    'Muhammad Irwansyah Abdillah',
-                    textAlign: TextAlign.center,
-                    style: TextStyle(
-                      color: Colors.white,
-                      fontSize: 22,
-                      fontWeight: FontWeight.w800,
+    final prefs = widget.setelan.prefs;
+    return Theme(
+      data: buatTema(widget.setelan.warna, Brightness.dark),
+      child: Scaffold(
+        appBar: AppBar(
+          title: const Text('Info SakuSerba'),
+          centerTitle: true,
+        ),
+        // Builder supaya isi halaman memakai tema gelap di atas
+        body: Builder(
+          builder: (context) => ListView(
+            padding: const EdgeInsets.all(16),
+            children: [
+              kartuProfil(),
+              judulKelompok('Pembaruan'),
+              Card(
+                child: Column(
+                  children: [
+                    ListTile(
+                      leading: ikonKotak(Icons.cloud_download_rounded),
+                      title: const Text('Cari versi baru'),
+                      trailing: const Icon(Icons.chevron_right_rounded),
+                      onTap: () =>
+                          cekUpdate(context, manual: true, prefs: prefs),
                     ),
-                  ),
-                  const SizedBox(height: 20),
-                  kontak(Icons.chat_rounded, 'WhatsApp', '085122630874',
-                      'https://wa.me/6285122630874'),
-                  kontak(Icons.camera_alt_rounded, 'Instagram',
-                      '@1rwansyah28', 'https://www.instagram.com/1rwansyah28'),
-                  kontak(Icons.music_note_rounded, 'TikTok', '@irwwn_21',
-                      'https://www.tiktok.com/@irwwn_21'),
-                ],
+                    const Divider(height: 1, indent: 72),
+                    SwitchListTile(
+                      secondary: ikonKotak(Icons.notifications_rounded),
+                      title: const Text('Beri tahu saat ada pembaruan'),
+                      value: prefs.getBool('beriTahuUpdate') ?? true,
+                      onChanged: (v) async {
+                        await prefs.setBool('beriTahuUpdate', v);
+                        if (mounted) setState(() {});
+                      },
+                    ),
+                  ],
+                ),
               ),
-            ),
-          ],
+              judulKelompok('Laporan'),
+              Card(
+                child: ListTile(
+                  leading: ikonKotak(Icons.error_outline_rounded),
+                  title: const Text('Laporkan masalah'),
+                  subtitle: const Text('Kirim lewat WhatsApp'),
+                  trailing: const Icon(Icons.chevron_right_rounded),
+                  onTap: () => buka(
+                      'https://wa.me/6285122630874?text=${Uri.encodeComponent('Laporan masalah SakuSerba: ')}'),
+                ),
+              ),
+            ],
+          ),
         ),
       ),
     );
