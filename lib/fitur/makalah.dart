@@ -1,0 +1,296 @@
+import 'dart:convert';
+import 'dart:typed_data';
+import 'package:flutter/material.dart';
+import 'package:image_picker/image_picker.dart';
+import 'package:pdf/pdf.dart';
+import 'package:pdf/widgets.dart' as pw;
+import 'package:shared_preferences/shared_preferences.dart';
+import '../layanan_ai.dart';
+import 'draf.dart';
+import 'pratinjau.dart';
+
+class Makalah extends StatefulWidget {
+  const Makalah({super.key, required this.prefs});
+  final SharedPreferences prefs;
+
+  @override
+  State<Makalah> createState() => _MakalahState();
+}
+
+class _MakalahState extends State<Makalah> {
+  late final draf = Draf(widget.prefs, 'makalah');
+  late String? logo = widget.prefs.getString('makalahLogo');
+  String? sedang;
+
+  /// kunci, judul bagian, perintah untuk AI
+  static const bagian = [
+    ('latar', 'Latar belakang', 'latar belakang sekitar 3 paragraf'),
+    ('rumusan', 'Rumusan masalah', '3 rumusan masalah bernomor'),
+    ('tujuan', 'Tujuan penulisan', '3 tujuan penulisan bernomor'),
+    ('bahas', 'Pembahasan', 'pembahasan yang runtut, maksimal 700 kata'),
+    ('simpul', 'Kesimpulan', 'kesimpulan sekitar 2 paragraf'),
+    ('saran', 'Saran', 'saran sekitar 1 paragraf'),
+  ];
+
+  @override
+  void dispose() {
+    draf.dispose();
+    super.dispose();
+  }
+
+  Future<void> pilihLogo() async {
+    final file = await ImagePicker()
+        .pickImage(source: ImageSource.gallery, maxWidth: 500);
+    if (file == null) return;
+    final data = base64Encode(await file.readAsBytes());
+    await widget.prefs.setString('makalahLogo', data);
+    if (mounted) setState(() => logo = data);
+  }
+
+  Future<void> bantu(String kunci, String perintah) async {
+    final judul = draf.teks('judul');
+    if (judul.isEmpty) {
+      pesanSingkat(context, 'Isi judul makalah dulu');
+      return;
+    }
+    if (draf.teks(kunci).isNotEmpty) {
+      final ganti = await showDialog<bool>(
+        context: context,
+        builder: (dialog) => AlertDialog(
+          title: const Text('Ganti isi bagian ini?'),
+          actions: [
+            TextButton(
+              onPressed: () => Navigator.pop(dialog, false),
+              child: const Text('Batal'),
+            ),
+            TextButton(
+              onPressed: () => Navigator.pop(dialog, true),
+              child: const Text('Ganti'),
+            ),
+          ],
+        ),
+      );
+      if (ganti != true || !mounted) return;
+    }
+    setState(() => sedang = kunci);
+    try {
+      final jawab = await tanyaAi(
+        widget.prefs,
+        'Tulis $perintah untuk makalah berjudul "$judul". Pakai bahasa '
+        'Indonesia baku. Jangan tulis judul bagian, jangan pakai markdown, '
+        'dan jangan mengarang kutipan atau sumber.',
+      );
+      if (!mounted) return;
+      draf[kunci].text = jawab;
+      draf.simpan();
+    } catch (e) {
+      if (mounted) pesanSingkat(context, '$e');
+    } finally {
+      if (mounted) setState(() => sedang = null);
+    }
+  }
+
+  Future<Uint8List> susun() async {
+    const cm = PdfPageFormat.cm;
+    final doc = pw.Document(
+      theme: pw.ThemeData.withFont(
+        base: pw.Font.times(),
+        bold: pw.Font.timesBold(),
+      ),
+    );
+    final halaman = PdfPageFormat.a4.copyWith(
+      marginLeft: 4 * cm,
+      marginTop: 4 * cm,
+      marginRight: 3 * cm,
+      marginBottom: 3 * cm,
+    );
+    String v(String k) => bersih(draf.teks(k));
+    final tebal = pw.TextStyle(fontSize: 14, fontWeight: pw.FontWeight.bold);
+    const biasa = pw.TextStyle(fontSize: 12, lineSpacing: 6);
+    final gambar = logo == null ? null : pw.MemoryImage(base64Decode(logo!));
+
+    pw.Widget judulBab(String a, String b) => pw.Padding(
+          padding: const pw.EdgeInsets.only(bottom: 20),
+          child: pw.Center(
+            child: pw.Text(b.isEmpty ? a : '$a\n$b',
+                textAlign: pw.TextAlign.center, style: tebal),
+          ),
+        );
+
+    List<pw.Widget> isi(String teks) => [
+          for (final p in teks.split('\n'))
+            if (p.trim().isNotEmpty) ...[
+              pw.Text(p.trim(),
+                  style: biasa,
+                  textAlign: pw.TextAlign.justify,
+                  overflow: pw.TextOverflow.span),
+              pw.SizedBox(height: 8),
+            ],
+        ];
+
+    pw.Widget sub(String t) => pw.Padding(
+          padding: const pw.EdgeInsets.only(top: 8, bottom: 8),
+          child: pw.Text(t,
+              style: pw.TextStyle(
+                  fontSize: 12, fontWeight: pw.FontWeight.bold)),
+        );
+
+    void bab(List<pw.Widget> Function() anak) {
+      doc.addPage(
+        pw.MultiPage(
+          pageFormat: halaman,
+          maxPages: 100,
+          footer: (c) => pw.Center(child: pw.Text('${c.pageNumber}')),
+          build: (_) => anak(),
+        ),
+      );
+    }
+
+    doc.addPage(
+      pw.Page(
+        pageFormat: halaman,
+        build: (_) => pw.SizedBox(
+          width: double.infinity,
+          child: pw.Column(
+            children: [
+              pw.Text('MAKALAH', style: tebal),
+              pw.SizedBox(height: 8),
+              pw.Text(v('judul').toUpperCase(),
+                  textAlign: pw.TextAlign.center, style: tebal),
+              pw.SizedBox(height: 12),
+              if (v('dosen').isNotEmpty) pw.Text('Dosen/Guru: ${v('dosen')}'),
+              pw.Spacer(),
+              if (gambar != null) pw.Image(gambar, height: 120),
+              pw.Spacer(),
+              pw.Text('Disusun oleh:'),
+              pw.Text(v('nama'), textAlign: pw.TextAlign.center),
+              if (v('nim').isNotEmpty) pw.Text('NIM/NIS: ${v('nim')}'),
+              if (v('kelas').isNotEmpty) pw.Text(v('kelas')),
+              pw.Spacer(),
+              pw.Text(v('kampus').toUpperCase(),
+                  textAlign: pw.TextAlign.center, style: tebal),
+              pw.Text('${v('kota')} ${v('tahun')}'.trim(), style: tebal),
+            ],
+          ),
+        ),
+      ),
+    );
+
+    bab(() => [
+          judulBab('KATA PENGANTAR', ''),
+          ...isi('Puji syukur ke hadirat Tuhan Yang Maha Esa atas rahmat-Nya '
+              'sehingga makalah berjudul "${v('judul')}" dapat diselesaikan.\n'
+              'Penulis menyadari makalah ini masih memiliki kekurangan. Oleh '
+              'karena itu, kritik dan saran yang membangun sangat diharapkan.\n'
+              'Semoga makalah ini bermanfaat bagi pembaca.'),
+          pw.SizedBox(height: 20),
+          pw.Align(
+            alignment: pw.Alignment.centerRight,
+            child: pw.Text('Penulis'),
+          ),
+        ]);
+
+    bab(() => [
+          judulBab('DAFTAR ISI', ''),
+          for (final d in const [
+            'Kata Pengantar',
+            'BAB I Pendahuluan',
+            '      1.1 Latar Belakang',
+            '      1.2 Rumusan Masalah',
+            '      1.3 Tujuan Penulisan',
+            'BAB II Pembahasan',
+            'BAB III Penutup',
+            '      3.1 Kesimpulan',
+            '      3.2 Saran',
+            'Daftar Pustaka',
+          ])
+            pw.Padding(
+              padding: const pw.EdgeInsets.only(bottom: 8),
+              child: pw.Text(d, style: biasa),
+            ),
+        ]);
+
+    bab(() => [
+          judulBab('BAB I', 'PENDAHULUAN'),
+          sub('1.1 Latar Belakang'),
+          ...isi(v('latar')),
+          sub('1.2 Rumusan Masalah'),
+          ...isi(v('rumusan')),
+          sub('1.3 Tujuan Penulisan'),
+          ...isi(v('tujuan')),
+        ]);
+    bab(() => [judulBab('BAB II', 'PEMBAHASAN'), ...isi(v('bahas'))]);
+    bab(() => [
+          judulBab('BAB III', 'PENUTUP'),
+          sub('3.1 Kesimpulan'),
+          ...isi(v('simpul')),
+          sub('3.2 Saran'),
+          ...isi(v('saran')),
+        ]);
+    bab(() => [judulBab('DAFTAR PUSTAKA', ''), ...isi(v('pustaka'))]);
+    return doc.save();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      appBar: AppBar(title: const Text('Pembuat Makalah')),
+      body: SafeArea(
+        child: SingleChildScrollView(
+          padding: const EdgeInsets.all(20),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              draf.isian('judul', 'Judul makalah'),
+              draf.isian('nama', 'Nama penyusun (boleh beberapa)', baris: 2),
+              draf.isian('nim', 'NIM / NIS'),
+              draf.isian('kelas', 'Kelas / program studi'),
+              draf.isian('dosen', 'Nama dosen / guru'),
+              draf.isian('kampus', 'Sekolah / kampus'),
+              draf.isian('kota', 'Kota'),
+              draf.isian('tahun', 'Tahun'),
+              OutlinedButton.icon(
+                onPressed: pilihLogo,
+                icon: const Icon(Icons.image_rounded),
+                label: Text(logo == null ? 'Pilih logo' : 'Ganti logo'),
+              ),
+              const SizedBox(height: 16),
+              const Text(
+                'Draf AI bisa salah. Baca, perbaiki, dan isi daftar pustaka '
+                'dari sumber yang benar-benar kamu pakai.',
+              ),
+              for (final b in bagian) ...[
+                const SizedBox(height: 8),
+                Align(
+                  alignment: Alignment.centerRight,
+                  child: TextButton.icon(
+                    onPressed:
+                        sedang != null ? null : () => bantu(b.$1, b.$3),
+                    icon: const Icon(Icons.auto_awesome_rounded),
+                    label: Text(sedang == b.$1
+                        ? 'Menulis...'
+                        : 'Bantu AI: ${b.$2}'),
+                  ),
+                ),
+                draf.isian(b.$1, b.$2, baris: 4),
+              ],
+              draf.isian('pustaka', 'Daftar pustaka (satu per baris)',
+                  baris: 4),
+              FilledButton.icon(
+                onPressed: () {
+                  if (draf.teks('judul').isEmpty) {
+                    pesanSingkat(context, 'Isi judul makalah dulu');
+                    return;
+                  }
+                  bukaPratinjau(context, 'makalah.pdf', susun);
+                },
+                icon: const Icon(Icons.picture_as_pdf_rounded),
+                label: const Text('Buat PDF'),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}

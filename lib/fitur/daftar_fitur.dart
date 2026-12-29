@@ -1,5 +1,13 @@
 import 'package:flutter/material.dart';
 import '../setelan.dart';
+import 'rutin.dart';
+import 'belanja.dart';
+import 'jadwal.dart';
+import 'kalkulator.dart';
+import 'absensi.dart';
+import 'kartu.dart';
+import 'cv.dart';
+import 'makalah.dart';
 import 'ai.dart';
 import 'catatan.dart';
 import 'foto_pdf.dart';
@@ -114,6 +122,54 @@ final daftarFitur = <String, Fitur>{
     'Dikte lalu ringkas',
     Icons.mic_rounded,
     (s) => SuaraTeks(prefs: s.prefs),
+  ),
+  'makalah': Fitur(
+    'Makalah',
+    'Sampul sampai pustaka',
+    Icons.menu_book_rounded,
+    (s) => Makalah(prefs: s.prefs),
+  ),
+  'cv': Fitur(
+    'Pembuat CV',
+    'CV rapi jadi PDF',
+    Icons.badge_rounded,
+    (s) => BuatCv(prefs: s.prefs),
+  ),
+  'kartu': Fitur(
+    'Kartu & Undangan',
+    'Cetak sendiri',
+    Icons.contact_mail_rounded,
+    (s) => KartuUndangan(prefs: s.prefs),
+  ),
+  'absensi': Fitur(
+    'Absensi',
+    'Hadir dan sertifikat',
+    Icons.how_to_reg_rounded,
+    (s) => Absensi(prefs: s.prefs),
+  ),
+  'kalkulator': Fitur(
+    'Kalkulator',
+    'Diskon, cicilan, IPK',
+    Icons.calculate_rounded,
+    (_) => const Kalkulator(),
+  ),
+  'jadwal': Fitur(
+    'Jadwal',
+    'Pelajaran dan kuliah',
+    Icons.calendar_month_rounded,
+    (s) => Jadwal(prefs: s.prefs),
+  ),
+  'belanja': Fitur(
+    'Daftar Belanja',
+    'Biar tidak lupa',
+    Icons.shopping_cart_rounded,
+    (s) => Belanja(prefs: s.prefs),
+  ),
+  'rutin': Fitur(
+    'Pengingat Harian',
+    'Minum air dan obat',
+    Icons.alarm_rounded,
+    (s) => Rutin(prefs: s.prefs),
   ),
 };
 

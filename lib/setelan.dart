@@ -28,6 +28,14 @@ const menuAwal = [
   'scan',
   'utang',
   'suara',
+  'makalah',
+  'cv',
+  'kartu',
+  'absensi',
+  'kalkulator',
+  'jadwal',
+  'belanja',
+  'rutin',
 ];
 
 class Setelan extends ChangeNotifier {
@@ -41,6 +49,25 @@ class Setelan extends ChangeNotifier {
   Color get warna => daftarWarna[indeksWarna];
 
   List<String> get urutan => menuAwal;
+
+  static const batasFavorit = 6;
+
+  List<String> get favorit => [
+        for (final id in prefs.getStringList('favorit') ?? <String>[])
+          if (menuAwal.contains(id)) id,
+      ];
+
+  /// Mengembalikan false kalau bintang sudah penuh.
+  Future<bool> ubahFavorit(String id) async {
+    final f = favorit;
+    if (!f.remove(id)) {
+      if (f.length >= batasFavorit) return false;
+      f.add(id);
+    }
+    await prefs.setStringList('favorit', f);
+    notifyListeners();
+    return true;
+  }
 
   /// Dipakai setelah data dipulihkan dari backup.
   void muatUlang() => notifyListeners();

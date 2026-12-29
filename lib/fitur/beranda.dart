@@ -37,6 +37,10 @@ class _BerandaState extends State<Beranda> {
     final setelan = widget.setelan;
     final judul = tema.textTheme.titleLarge
         ?.copyWith(fontWeight: FontWeight.w800);
+    final favorit = setelan.favorit;
+    final cepat = favorit.isEmpty
+        ? aksi
+        : {for (final id in favorit) id: daftarFitur[id]!.judul};
     final tampil = setelan.urutan.where((id) {
       final f = daftarFitur[id]!;
       return '${f.judul} ${f.info}'.toLowerCase().contains(cari.toLowerCase());
@@ -83,7 +87,7 @@ class _BerandaState extends State<Beranda> {
               spacing: 10,
               runSpacing: 10,
               children: [
-                for (final a in aksi.entries)
+                for (final a in cepat.entries)
                   ActionChip(
                     avatar: Icon(daftarFitur[a.key]!.ikon,
                         color: tema.colorScheme.primary),

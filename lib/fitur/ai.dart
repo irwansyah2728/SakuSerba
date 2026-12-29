@@ -5,8 +5,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:http/http.dart' as http;
 import 'package:shared_preferences/shared_preferences.dart';
-
-const _server = 'https://sakuserba-ai.muhziad280316.workers.dev';
+import '../layanan_ai.dart';
 
 class AsistenAi extends StatefulWidget {
   const AsistenAi({super.key, required this.prefs, this.awal = ''});
@@ -32,17 +31,6 @@ class _AsistenAiState extends State<AsistenAi> {
     'Caption': 'Buatkan caption Instagram tentang ',
     'Surat': 'Buatkan surat izin untuk ',
   };
-
-  /// Penanda acak per HP, dipakai server untuk batas harian.
-  String get idHp {
-    var id = widget.prefs.getString('idAi');
-    if (id == null) {
-      final acak = Random.secure();
-      id = List.generate(24, (_) => acak.nextInt(36).toRadixString(36)).join();
-      widget.prefs.setString('idAi', id);
-    }
-    return id;
-  }
 
   @override
   void dispose() {
@@ -98,9 +86,9 @@ class _AsistenAiState extends State<AsistenAi> {
       ];
       final r = await http
           .post(
-            Uri.parse(_server),
+            Uri.parse(serverAi),
             headers: {'Content-Type': 'application/json'},
-            body: jsonEncode({'id': idHp, 'pesan': riwayat}),
+            body: jsonEncode({'id': idAi(widget.prefs), 'pesan': riwayat}),
           )
           .timeout(const Duration(seconds: 45));
       final data =

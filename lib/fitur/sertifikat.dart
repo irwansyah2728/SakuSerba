@@ -96,7 +96,9 @@ pw.Widget _hias(_Template t, pw.Widget isi) {
 }
 
 class Sertifikat extends StatefulWidget {
-  const Sertifikat({super.key});
+  const Sertifikat({super.key, this.namaAwal = '', this.acaraAwal = ''});
+  final String namaAwal;
+  final String acaraAwal;
 
   @override
   State<Sertifikat> createState() => _SertifikatState();
@@ -104,8 +106,8 @@ class Sertifikat extends StatefulWidget {
 
 class _SertifikatState extends State<Sertifikat> {
   final judul = TextEditingController(text: 'SERTIFIKAT');
-  final acara = TextEditingController();
-  final nama = TextEditingController();
+  late final acara = TextEditingController(text: widget.acaraAwal);
+  late final nama = TextEditingController(text: widget.namaAwal);
   final penanda = TextEditingController();
   final nomor = TextEditingController();
   final tanggal = TextEditingController();

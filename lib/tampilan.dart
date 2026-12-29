@@ -43,13 +43,38 @@ class KartuFitur extends StatelessWidget {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Container(
-                  padding: const EdgeInsets.all(12),
-                  decoration: BoxDecoration(
-                    color: tema.colorScheme.primary.withValues(alpha: 0.16),
-                    borderRadius: BorderRadius.circular(14),
-                  ),
-                  child: Icon(fitur.ikon, color: tema.colorScheme.primary),
+                Row(
+                  children: [
+                    Container(
+                      padding: const EdgeInsets.all(12),
+                      decoration: BoxDecoration(
+                        color:
+                            tema.colorScheme.primary.withValues(alpha: 0.16),
+                        borderRadius: BorderRadius.circular(14),
+                      ),
+                      child:
+                          Icon(fitur.ikon, color: tema.colorScheme.primary),
+                    ),
+                    const Spacer(),
+                    IconButton(
+                      tooltip: 'Bintangi',
+                      icon: Icon(
+                        setelan.favorit.contains(id)
+                            ? Icons.star_rounded
+                            : Icons.star_border_rounded,
+                        color: setelan.favorit.contains(id)
+                            ? Colors.amber
+                            : tema.colorScheme.onSurfaceVariant,
+                      ),
+                      onPressed: () async {
+                        final pesan = ScaffoldMessenger.of(context);
+                        if (!await setelan.ubahFavorit(id)) {
+                          pesan.showSnackBar(const SnackBar(
+                              content: Text('Maksimal 6 bintang')));
+                        }
+                      },
+                    ),
+                  ],
                 ),
                 const SizedBox(height: 14),
                 Text(
