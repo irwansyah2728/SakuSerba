@@ -86,6 +86,7 @@ class _AbsensiState extends State<Absensi> {
       context,
       MaterialPageRoute<void>(
         builder: (_) => Sertifikat(
+          prefs: widget.prefs,
           namaAwal: nama.where(hadir.contains).join('\n'),
           acaraAwal: acara.text,
         ),

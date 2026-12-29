@@ -1,102 +1,40 @@
+import 'dart:convert';
 import 'dart:typed_data';
 import 'package:flutter/material.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:pdf/pdf.dart';
 import 'package:pdf/widgets.dart' as pw;
-import 'package:printing/printing.dart';
+import 'package:shared_preferences/shared_preferences.dart';
+import 'desain.dart';
+import 'draf.dart';
+import 'pratinjau.dart';
 import 'tanda_tangan.dart';
 
-/// gaya: 0 = bingkai tebal, 1 = bingkai ganda, 2 = pita, 3 = sudut
-class _Template {
-  const _Template(this.nama, this.warna, this.pdf, this.latar, this.gaya,
-      [this.teks = PdfColors.black]);
+class _Gaya {
+  const _Gaya(this.file, this.nama, this.utama, this.aksen);
+  final String file;
   final String nama;
-  final Color warna;
-  final PdfColor pdf;
-  final PdfColor latar;
-  final int gaya;
-  final PdfColor teks;
+  final int utama;
+  final int aksen;
 }
 
-const _template = [
-  _Template('Emas', Color(0xFFFF8F00), PdfColors.amber800, PdfColors.white, 1),
-  _Template('Biru', Color(0xFF1565C0), PdfColors.blue800, PdfColors.blue50, 0),
-  _Template('Hijau', Color(0xFF2E7D32), PdfColors.green800, PdfColors.white, 0),
-  _Template('Merah', Color(0xFFC62828), PdfColors.red800, PdfColors.red50, 1),
-  _Template('Ungu', Color(0xFF6A1B9A), PdfColors.purple800, PdfColors.white, 2),
-  _Template('Toska', Color(0xFF00695C), PdfColors.teal800, PdfColors.teal50, 3),
-  _Template('Klasik', Color(0xFF4E342E), PdfColors.brown800,
-      PdfColors.orange50, 3),
-  _Template('Malam', Color(0xFF0D1B3E), PdfColors.amber400,
-      PdfColor.fromInt(0xFF0D1B3E), 1, PdfColors.white),
+const _gaya = [
+  _Gaya('s_gelombang', 'Gelombang', 0xFF2B357E, 0xFFD6293B),
+  _Gaya('s_emas', 'Emas', 0xFF5A4316, 0xFFA8781C),
+  _Gaya('s_navy', 'Navy', 0xFF0E1F45, 0xFFA8802A),
+  _Gaya('s_geometris', 'Geometris', 0xFF12483A, 0xFF0F8A64),
+  _Gaya('s_marun', 'Marun', 0xFF4A1620, 0xFF9B2335),
+  _Gaya('s_ungu', 'Ungu', 0xFF33205F, 0xFF7A3FC0),
 ];
 
-/// Hiasan dan bingkai halaman sesuai gaya template.
-pw.Widget _hias(_Template t, pw.Widget isi) {
-  if (t.gaya == 2) {
-    return pw.Column(
-      children: [
-        pw.Container(height: 36, color: t.pdf),
-        pw.Expanded(
-          child: pw.Padding(padding: const pw.EdgeInsets.all(24), child: isi),
-        ),
-        pw.Container(height: 36, color: t.pdf),
-      ],
-    );
-  }
-  if (t.gaya == 3) {
-    pw.Widget siku(bool atas, bool kiri) {
-      final garis = pw.BorderSide(color: t.pdf, width: 10);
-      return pw.Positioned(
-        top: atas ? 8 : null,
-        bottom: atas ? null : 8,
-        left: kiri ? 8 : null,
-        right: kiri ? null : 8,
-        child: pw.Container(
-          width: 90,
-          height: 90,
-          decoration: pw.BoxDecoration(
-            border: pw.Border(
-              top: atas ? garis : pw.BorderSide.none,
-              bottom: atas ? pw.BorderSide.none : garis,
-              left: kiri ? garis : pw.BorderSide.none,
-              right: kiri ? pw.BorderSide.none : garis,
-            ),
-          ),
-        ),
-      );
-    }
-
-    return pw.Stack(
-      fit: pw.StackFit.expand,
-      children: [
-        pw.Padding(padding: const pw.EdgeInsets.all(40), child: isi),
-        siku(true, true),
-        siku(true, false),
-        siku(false, true),
-        siku(false, false),
-      ],
-    );
-  }
-  final dalam = pw.Container(
-    padding: const pw.EdgeInsets.all(24),
-    decoration: pw.BoxDecoration(
-      border: pw.Border.all(color: t.pdf, width: t.gaya == 1 ? 2 : 8),
-    ),
-    child: isi,
-  );
-  if (t.gaya == 0) return dalam;
-  return pw.Container(
-    padding: const pw.EdgeInsets.all(6),
-    decoration: pw.BoxDecoration(
-      border: pw.Border.all(color: t.pdf, width: 6),
-    ),
-    child: dalam,
-  );
-}
-
 class Sertifikat extends StatefulWidget {
-  const Sertifikat({super.key, this.namaAwal = '', this.acaraAwal = ''});
+  const Sertifikat({
+    super.key,
+    required this.prefs,
+    this.namaAwal = '',
+    this.acaraAwal = '',
+  });
+  final SharedPreferences prefs;
   final String namaAwal;
   final String acaraAwal;
 
@@ -105,33 +43,50 @@ class Sertifikat extends StatefulWidget {
 }
 
 class _SertifikatState extends State<Sertifikat> {
-  final judul = TextEditingController(text: 'SERTIFIKAT');
-  late final acara = TextEditingController(text: widget.acaraAwal);
-  late final nama = TextEditingController(text: widget.namaAwal);
-  final penanda = TextEditingController();
-  final nomor = TextEditingController();
-  final tanggal = TextEditingController();
+  late final Draf draf;
+  late List<String> logo;
   int pilihan = 0;
-  Uint8List? logo;
+  bool namaIndah = false;
   Uint8List? tanda;
+
+  static const contoh = {
+    'judul': 'SERTIFIKAT',
+    'sub': 'PENGHARGAAN',
+    'ket': 'Telah menyelesaikan pelatihan "Nama Pelatihan" yang '
+        'diselenggarakan oleh Nama Lembaga pada tanggal 1 Januari 2027',
+    'jabatan': 'Ketua Panitia',
+  };
+
+  @override
+  void initState() {
+    super.initState();
+    draf = Draf(widget.prefs, 'sertifikat');
+    for (final e in contoh.entries) {
+      if (draf[e.key].text.isEmpty) draf[e.key].text = e.value;
+    }
+    if (widget.namaAwal.isNotEmpty) draf['nama'].text = widget.namaAwal;
+    if (widget.acaraAwal.isNotEmpty) {
+      draf['ket'].text = 'Telah mengikuti kegiatan "${widget.acaraAwal}"';
+    }
+    logo = widget.prefs.getStringList('sertLogo') ?? [];
+    pilihan =
+        (widget.prefs.getInt('sertGaya') ?? 0).clamp(0, _gaya.length - 1);
+  }
 
   @override
   void dispose() {
-    judul.dispose();
-    acara.dispose();
-    nama.dispose();
-    penanda.dispose();
-    nomor.dispose();
-    tanggal.dispose();
+    draf.dispose();
     super.dispose();
   }
 
-  Future<void> pilihLogo() async {
+  Future<void> tambahLogo() async {
     final file = await ImagePicker()
         .pickImage(source: ImageSource.gallery, maxWidth: 600);
     if (file == null) return;
-    final data = await file.readAsBytes();
-    if (mounted) setState(() => logo = data);
+    final data = base64Encode(await file.readAsBytes());
+    if (!mounted) return;
+    setState(() => logo = [...logo, data]);
+    widget.prefs.setStringList('sertLogo', logo);
   }
 
   Future<void> buatTanda() async {
@@ -142,90 +97,196 @@ class _SertifikatState extends State<Sertifikat> {
     if (data != null && mounted) setState(() => tanda = data);
   }
 
-  void buat() {
-    final daftar = nama.text
-        .split('\n')
-        .map((n) => n.trim())
-        .where((n) => n.isNotEmpty)
-        .toList();
-    if (daftar.isEmpty) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Isi minimal satu nama')),
-      );
-      return;
-    }
-    Navigator.push(
-      context,
-      MaterialPageRoute(
-        builder: (_) => Scaffold(
-          appBar: AppBar(title: const Text('Pratinjau')),
-          body: PdfPreview(
-            pdfFileName: 'sertifikat.pdf',
-            build: (_) => susunPdf(daftar),
-          ),
-        ),
-      ),
-    );
-  }
+  List<String> get daftarNama => draf['nama']
+      .text
+      .split('\n')
+      .map((n) => n.trim())
+      .where((n) => n.isNotEmpty)
+      .toList();
 
-  Future<Uint8List> susunPdf(List<String> daftar) async {
-    final t = _template[pilihan];
-    final gambarLogo = logo == null ? null : pw.MemoryImage(logo!);
+  Future<Uint8List> susun() async {
+    final g = _gaya[pilihan];
+    final latar = await muatLatar(g.file);
+    final huruf = await muatHuruf();
+    final utama = PdfColor.fromInt(g.utama);
+    final aksen = PdfColor.fromInt(g.aksen);
+    final gambarLogo = [for (final l in logo) pw.MemoryImage(base64Decode(l))];
     final gambarTanda = tanda == null ? null : pw.MemoryImage(tanda!);
-    final doc = pw.Document();
-    for (final n in daftar) {
-      final isi = pw.Column(
-        mainAxisSize: pw.MainAxisSize.min,
-        children: [
-          if (gambarLogo != null) ...[
-            pw.Image(gambarLogo, height: 70),
-            pw.SizedBox(height: 10),
+    String v(String k) => bersih(draf.teks(k));
+
+    pw.TextStyle gaya(pw.Font f, double ukuran,
+            [PdfColor? warna, double jarak = 0]) =>
+        pw.TextStyle(
+          font: f,
+          fontSize: ukuran,
+          color: warna ?? utama,
+          letterSpacing: jarak,
+          lineSpacing: 6,
+        );
+
+    /// Teks di antara tanda kutip diberi warna aksen.
+    pw.Widget keterangan(String teks) {
+      final potong = teks.split('"');
+      return pw.RichText(
+        textAlign: pw.TextAlign.center,
+        text: pw.TextSpan(
+          children: [
+            for (var i = 0; i < potong.length; i++)
+              pw.TextSpan(
+                text: i.isOdd ? '"${potong[i]}"' : potong[i],
+                style: gaya(huruf.biasa, 13, i.isOdd ? aksen : utama),
+              ),
           ],
-          pw.Text(judul.text,
-              style: pw.TextStyle(
-                  fontSize: 44,
-                  fontWeight: pw.FontWeight.bold,
-                  color: t.pdf)),
-          if (nomor.text.isNotEmpty)
-            pw.Text('Nomor: ${nomor.text}',
-                style: pw.TextStyle(fontSize: 12, color: t.teks)),
-          pw.SizedBox(height: 16),
-          pw.Text('Diberikan kepada',
-              style: pw.TextStyle(fontSize: 16, color: t.teks)),
-          pw.SizedBox(height: 12),
-          pw.Text(n, style: pw.TextStyle(fontSize: 34, color: t.teks)),
-          pw.SizedBox(height: 16),
-          pw.Text(acara.text,
-              textAlign: pw.TextAlign.center,
-              style: pw.TextStyle(fontSize: 16, color: t.teks)),
-          pw.SizedBox(height: 16),
-          if (tanggal.text.isNotEmpty)
-            pw.Text(tanggal.text,
-                style: pw.TextStyle(fontSize: 13, color: t.teks)),
-          if (gambarTanda != null) pw.Image(gambarTanda, height: 60),
-          if (penanda.text.isNotEmpty)
-            pw.Text(penanda.text,
-                style: pw.TextStyle(fontSize: 14, color: t.teks)),
-        ],
+        ),
       );
+    }
+
+    pw.Widget kotak(pw.Widget isi) => pw.Container(
+          padding:
+              const pw.EdgeInsets.symmetric(horizontal: 14, vertical: 8),
+          decoration: const pw.BoxDecoration(
+            color: PdfColors.white,
+            borderRadius: pw.BorderRadius.all(pw.Radius.circular(20)),
+          ),
+          child: isi,
+        );
+
+    final doc = pw.Document();
+    for (final n in daftarNama) {
       doc.addPage(
         pw.Page(
           pageTheme: pw.PageTheme(
             pageFormat: PdfPageFormat.a4.landscape,
             margin: pw.EdgeInsets.zero,
+            buildBackground: (_) => latarPenuh(latar),
           ),
-          build: (_) => pw.Container(
-            color: t.latar,
-            padding: const pw.EdgeInsets.all(28),
-            child: _hias(
-              t,
-              pw.Center(
-                child: pw.FittedBox(
-                  fit: pw.BoxFit.scaleDown,
-                  child: pw.SizedBox(width: 680, child: isi),
+          build: (_) => pw.Stack(
+            fit: pw.StackFit.expand,
+            children: [
+              if (gambarLogo.isNotEmpty)
+                pw.Positioned(
+                  top: 20,
+                  left: 30,
+                  right: 30,
+                  child: pw.Row(
+                    mainAxisAlignment: gambarLogo.length == 1
+                        ? pw.MainAxisAlignment.center
+                        : pw.MainAxisAlignment.spaceBetween,
+                    children: [
+                      for (final l in gambarLogo)
+                        kotak(pw.Image(l, height: 36)),
+                    ],
+                  ),
+                ),
+              pw.Positioned(
+                top: 84,
+                left: 110,
+                right: 110,
+                bottom: 172,
+                child: pw.Center(
+                  child: pw.FittedBox(
+                    fit: pw.BoxFit.scaleDown,
+                    child: pw.SizedBox(
+                      width: 600,
+                      child: pw.Column(
+                        mainAxisSize: pw.MainAxisSize.min,
+                        children: [
+                          if (v('nomor').isNotEmpty)
+                            pw.Text(v('nomor'),
+                                style: gaya(huruf.biasa, 11)),
+                          pw.SizedBox(height: 4),
+                          pw.Text(v('judul'),
+                              style: gaya(huruf.tegas, 38, utama, 6)),
+                          pw.Text(v('sub'),
+                              style: gaya(huruf.biasa, 13, utama, 8)),
+                          pw.SizedBox(height: 10),
+                          pw.Text('Diberikan Kepada:',
+                              style: gaya(huruf.tebal, 12)),
+                          pw.SizedBox(height: 8),
+                          pw.Container(
+                            padding:
+                                const pw.EdgeInsets.fromLTRB(16, 0, 16, 4),
+                            decoration: pw.BoxDecoration(
+                              border: pw.Border(
+                                bottom:
+                                    pw.BorderSide(color: aksen, width: 1.5),
+                              ),
+                            ),
+                            child: pw.Text(
+                              bersih(n),
+                              textAlign: pw.TextAlign.center,
+                              style: namaIndah
+                                  ? gaya(huruf.indah, 44)
+                                  : gaya(huruf.tegas, 30, utama, 2),
+                            ),
+                          ),
+                          pw.SizedBox(height: 14),
+                          keterangan(v('ket')),
+                        ],
+                      ),
+                    ),
+                  ),
                 ),
               ),
-            ),
+              pw.Positioned(
+                left: 0,
+                right: 0,
+                bottom: 56,
+                child: pw.Column(
+                  children: [
+                    if (v('tanggal').isNotEmpty)
+                      pw.Text(v('tanggal'), style: gaya(huruf.biasa, 10)),
+                    pw.SizedBox(
+                      height: 56,
+                      child: gambarTanda == null
+                          ? null
+                          : pw.Image(gambarTanda),
+                    ),
+                    pw.Container(width: 210, height: 1, color: utama),
+                    pw.SizedBox(height: 5),
+                    pw.Text(v('penanda').toUpperCase(),
+                        style: gaya(huruf.tegas, 11)),
+                    pw.Text(v('jabatan'), style: gaya(huruf.biasa, 9)),
+                  ],
+                ),
+              ),
+              if (v('tautan').isNotEmpty)
+                pw.Positioned(
+                  left: 100,
+                  bottom: 50,
+                  child: pw.Container(
+                    color: PdfColors.white,
+                    padding: const pw.EdgeInsets.all(6),
+                    child: pw.Column(
+                      children: [
+                        pw.BarcodeWidget(
+                          barcode: pw.Barcode.qrCode(),
+                          data: draf.teks('tautan'),
+                          width: 56,
+                          height: 56,
+                        ),
+                        pw.SizedBox(height: 2),
+                        pw.Text('VERIFIKASI', style: gaya(huruf.tebal, 7)),
+                      ],
+                    ),
+                  ),
+                ),
+              if (v('dukung').isNotEmpty)
+                pw.Positioned(
+                  right: 80,
+                  bottom: 50,
+                  child: kotak(
+                    pw.Column(
+                      children: [
+                        pw.Text('Didukung oleh',
+                            style: gaya(huruf.biasa, 8)),
+                        pw.Text(v('dukung'),
+                            style: gaya(huruf.tegas, 12)),
+                      ],
+                    ),
+                  ),
+                ),
+            ],
           ),
         ),
       );
@@ -233,90 +294,86 @@ class _SertifikatState extends State<Sertifikat> {
     return doc.save();
   }
 
-  Widget isian(TextEditingController c, String label, IconData ikon,
-      {int baris = 1}) {
-    return Padding(
-      padding: const EdgeInsets.only(bottom: 14),
-      child: TextField(
-        controller: c,
-        minLines: baris,
-        maxLines: baris == 1 ? 1 : 10,
-        decoration: InputDecoration(labelText: label, prefixIcon: Icon(ikon)),
-      ),
-    );
-  }
-
-  Widget lampiran(String label, Uint8List? data, IconData ikon,
-      VoidCallback pilih, VoidCallback hapus) {
-    return Padding(
-      padding: const EdgeInsets.only(bottom: 12),
-      child: Card(
-        child: ListTile(
-          leading: data == null
-              ? Icon(ikon)
-              : Container(
-                  color: Colors.white,
-                  width: 56,
-                  height: 40,
-                  child: Image.memory(data),
-                ),
-          title: Text(label),
-          trailing: data == null
-              ? const Icon(Icons.add_circle_outline_rounded)
-              : IconButton(
-                  icon: const Icon(Icons.close_rounded),
-                  onPressed: hapus,
-                ),
-          onTap: pilih,
-        ),
-      ),
-    );
-  }
-
   @override
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(title: const Text('Buat Sertifikat')),
       body: SafeArea(
-        child: ListView(
+        child: SingleChildScrollView(
           padding: const EdgeInsets.all(20),
-          children: [
-            const Text('Pilih template'),
-            const SizedBox(height: 8),
-            Wrap(
-              spacing: 8,
-              children: [
-                for (var i = 0; i < _template.length; i++)
-                  ChoiceChip(
-                    avatar: CircleAvatar(backgroundColor: _template[i].warna),
-                    showCheckmark: false,
-                    label: Text(_template[i].nama),
-                    selected: pilihan == i,
-                    onSelected: (_) => setState(() => pilihan = i),
-                  ),
-              ],
-            ),
-            const SizedBox(height: 16),
-            isian(judul, 'Judul', Icons.title_rounded),
-            isian(nomor, 'Nomor sertifikat (boleh kosong)', Icons.tag_rounded),
-            isian(acara, 'Keterangan / acara', Icons.event_rounded),
-            isian(tanggal, 'Tempat & tanggal (boleh kosong)',
-                Icons.calendar_month_rounded),
-            isian(nama, 'Nama penerima (satu baris satu nama)',
-                Icons.group_rounded,
-                baris: 4),
-            lampiran('Logo instansi', logo, Icons.image_rounded, pilihLogo,
-                () => setState(() => logo = null)),
-            lampiran('Tanda tangan', tanda, Icons.draw_rounded, buatTanda,
-                () => setState(() => tanda = null)),
-            isian(penanda, 'Nama penanda tangan', Icons.badge_rounded),
-            const SizedBox(height: 8),
-            FilledButton.icon(
-              onPressed: buat,
-              icon: const Icon(Icons.picture_as_pdf_rounded),
-              label: const Text('Buat PDF'),
-            ),
-          ],
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              const Text('Pilih template'),
+              const SizedBox(height: 8),
+              PilihTemplate(
+                daftar: [for (final g in _gaya) (g.file, g.nama)],
+                dipilih: pilihan,
+                ubah: (i) {
+                  setState(() => pilihan = i);
+                  widget.prefs.setInt('sertGaya', i);
+                },
+              ),
+              const SizedBox(height: 16),
+              draf.isian('nomor', 'Nomor sertifikat (boleh kosong)'),
+              draf.isian('judul', 'Judul'),
+              draf.isian('sub', 'Sub judul'),
+              draf.isian('nama', 'Nama penerima (satu baris satu nama)',
+                  baris: 3),
+              draf.isian('ket', 'Keterangan (teks dalam "kutip" berwarna)',
+                  baris: 3),
+              draf.isian('tanggal', 'Tempat & tanggal (boleh kosong)'),
+              draf.isian('penanda', 'Nama penanda tangan'),
+              draf.isian('jabatan', 'Jabatan'),
+              draf.isian('tautan', 'Link verifikasi untuk QR (boleh kosong)'),
+              draf.isian('dukung', 'Didukung oleh (boleh kosong)'),
+              SwitchListTile(
+                contentPadding: EdgeInsets.zero,
+                title: const Text('Nama pakai huruf sambung'),
+                value: namaIndah,
+                onChanged: (v) => setState(() => namaIndah = v),
+              ),
+              Text('Logo di bagian atas (${logo.length}/3)'),
+              Wrap(
+                spacing: 8,
+                children: [
+                  for (var i = 0; i < logo.length; i++)
+                    InputChip(
+                      label: Text('Logo ${i + 1}'),
+                      onDeleted: () {
+                        setState(() => logo = [...logo]..removeAt(i));
+                        widget.prefs.setStringList('sertLogo', logo);
+                      },
+                    ),
+                  if (logo.length < 3)
+                    ActionChip(
+                      avatar: const Icon(Icons.add_rounded),
+                      label: const Text('Tambah logo'),
+                      onPressed: tambahLogo,
+                    ),
+                ],
+              ),
+              const SizedBox(height: 8),
+              OutlinedButton.icon(
+                onPressed: buatTanda,
+                icon: const Icon(Icons.draw_rounded),
+                label: Text(
+                    tanda == null ? 'Tanda tangan' : 'Ganti tanda tangan'),
+              ),
+              const SizedBox(height: 12),
+              FilledButton.icon(
+                onPressed: () {
+                  if (daftarNama.isEmpty) {
+                    pesanSingkat(context, 'Isi minimal satu nama');
+                    return;
+                  }
+                  bukaPratinjau(context, 'sertifikat.pdf', susun);
+                },
+                icon: const Icon(Icons.picture_as_pdf_rounded),
+                label: const Text('Buat PDF'),
+              ),
+            ],
+          ),
         ),
       ),
     );

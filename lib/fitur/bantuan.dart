@@ -1,0 +1,110 @@
+import 'package:flutter/material.dart';
+import '../setelan.dart';
+import 'daftar_fitur.dart';
+
+const _cara = <String, String>{
+  'sertifikat': 'Pilih template, isi nama (satu baris satu orang), tambah '
+      'logo dan tanda tangan, lalu Buat PDF. Teks dalam tanda kutip pada '
+      'keterangan otomatis berwarna.',
+  'catatan': 'Tulis lalu ketuk +. Ketuk kaca pembesar untuk mencari.',
+  'spin': 'Putar roda kalau bingung mau makan apa.',
+  'patungan': 'Isi total tagihan dan jumlah orang untuk dibagi rata.',
+  'keuangan': 'Catat pemasukan dan pengeluaran, lihat grafik 7 hari.',
+  'tugas': 'Tulis tugas, pilih tenggat dan jam, maka HP akan mengingatkan.',
+  'habit': 'Centang kebiasaan setiap hari.',
+  'qr': 'Scan kode QR atau buat kode QR sendiri.',
+  'fotopdf': 'Pilih beberapa foto lalu jadikan satu PDF.',
+  'nota': 'Isi nama toko, tambah barang, lalu Buat nota.',
+  'surat': 'Pilih jenis surat, isi data, lalu Buat PDF. Kop surat boleh '
+      'dikosongkan.',
+  'scan': 'Foto dokumen, geser titik kuning untuk memotong, lalu Buat PDF.',
+  'utang': 'Catat utang piutang dan tagih lewat WhatsApp.',
+  'suara': 'Ketuk Mulai bicara. Hasilnya bisa diringkas AI atau disimpan.',
+  'ai': 'Tanya jawab, ringkas, dan terjemah. Perlu internet, ada batas '
+      'harian, dan jawabannya bisa salah.',
+  'makalah': 'Isi data sampul, pilih desain, tulis atau minta bantuan AI per '
+      'bagian. Periksa lagi sebelum dikumpulkan.',
+  'cv': 'Isi data diri, pilih desain, lalu Buat CV.',
+  'kartu': 'Pilih kartu nama atau undangan, pilih template, isi datanya.',
+  'absensi': 'Tambah nama, centang yang hadir, rekap PDF atau buat '
+      'sertifikat massal.',
+  'kalkulator': 'Diskon, cicilan, konversi satuan, rata-rata dan IPK.',
+  'jadwal': 'Susun jadwal pelajaran atau kuliah per hari.',
+  'belanja': 'Catat belanjaan dan centang yang sudah dibeli.',
+  'rutin': 'Pengingat yang berulang tiap hari, misalnya minum air atau obat.',
+};
+
+void bukaBantuan(BuildContext context, Setelan setelan) {
+  Navigator.push(
+    context,
+    MaterialPageRoute<void>(builder: (_) => Bantuan(setelan: setelan)),
+  );
+}
+
+class Bantuan extends StatelessWidget {
+  const Bantuan({super.key, required this.setelan});
+  final Setelan setelan;
+
+  @override
+  Widget build(BuildContext context) {
+    final tema = Theme.of(context);
+    final judul =
+        tema.textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w800);
+    Widget kartu(List<Widget> isi) => Card(
+          child: Padding(
+            padding: const EdgeInsets.all(16),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: isi,
+            ),
+          ),
+        );
+    return Scaffold(
+      appBar: AppBar(title: const Text('Bantuan')),
+      body: ListView(
+        padding: const EdgeInsets.all(20),
+        children: [
+          Center(
+              child: Image.asset('assets/logo.png', width: 80, height: 80)),
+          const SizedBox(height: 12),
+          kartu([
+            Text('Tentang SakuSerba', style: judul),
+            const SizedBox(height: 8),
+            const Text(
+              'SakuSerba adalah aplikasi serbaguna untuk dokumen, usaha '
+              'kecil, sekolah, dan keperluan harian dalam satu aplikasi. '
+              'Dibuat oleh Muhammad Irwansyah Abdillah.',
+            ),
+            const SizedBox(height: 8),
+            const Text(
+              'Data tersimpan di HP ini. Rutinkan Backup di Pengaturan. '
+              'Fitur AI, template huruf, dan update perlu internet.',
+            ),
+          ]),
+          const SizedBox(height: 12),
+          kartu([
+            Text('Tips', style: judul),
+            const SizedBox(height: 8),
+            const Text('Ketuk bintang pada fitur favorit agar muncul di Aksi '
+                'cepat (maksimal 6).'),
+          ]),
+          const SizedBox(height: 16),
+          Text('Fitur-fitur', style: judul),
+          const SizedBox(height: 8),
+          for (final id in setelan.urutan)
+            Card(
+              child: ExpansionTile(
+                shape: const Border(),
+                leading: Icon(daftarFitur[id]!.ikon,
+                    color: tema.colorScheme.primary),
+                title: Text(daftarFitur[id]!.judul),
+                childrenPadding: const EdgeInsets.fromLTRB(16, 0, 16, 16),
+                expandedCrossAxisAlignment: CrossAxisAlignment.start,
+                children: [Text(_cara[id] ?? daftarFitur[id]!.info)],
+              ),
+            ),
+        ],
+      ),
+    );
+  }
+}

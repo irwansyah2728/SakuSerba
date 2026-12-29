@@ -1,6 +1,4 @@
 Yang baru:
-- Bintangi fitur favorit, muncul di Aksi cepat
-- Makalah (dibantu AI), Pembuat CV, Kartu nama & undangan
-- Absensi dengan sertifikat massal
-- Kalkulator: diskon, cicilan, satuan, rata-rata & IPK
-- Jadwal, daftar belanja, dan pengingat harian
+- Template baru: 6 sertifikat, 3 kartu nama, 3 undangan, sampul makalah
+- CV dengan 3 desain, surat dengan kop
+- Menu tanda tanya: penjelasan aplikasi dan fitur

@@ -6,6 +6,7 @@ import 'package:pdf/pdf.dart';
 import 'package:pdf/widgets.dart' as pw;
 import 'package:shared_preferences/shared_preferences.dart';
 import '../layanan_ai.dart';
+import 'desain.dart';
 import 'draf.dart';
 import 'pratinjau.dart';
 
@@ -21,6 +22,9 @@ class _MakalahState extends State<Makalah> {
   late final draf = Draf(widget.prefs, 'makalah');
   late String? logo = widget.prefs.getString('makalahLogo');
   String? sedang;
+  int sampul = 0;
+
+  static const desain = [('m_biru', 'Biru'), ('m_emas', 'Bingkai emas')];
 
   /// kunci, judul bagian, perintah untuk AI
   static const bagian = [
@@ -146,9 +150,14 @@ class _MakalahState extends State<Makalah> {
       );
     }
 
+    final latar =
+        sampul == 0 ? null : await muatLatar(desain[sampul - 1].$1);
     doc.addPage(
       pw.Page(
-        pageFormat: halaman,
+        pageTheme: pw.PageTheme(
+          pageFormat: halaman,
+          buildBackground: latar == null ? null : (_) => latarPenuh(latar),
+        ),
         build: (_) => pw.SizedBox(
           width: double.infinity,
           child: pw.Column(
@@ -241,6 +250,21 @@ class _MakalahState extends State<Makalah> {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
+              const Text('Desain sampul'),
+              const SizedBox(height: 8),
+              ChoiceChip(
+                label: const Text('Resmi polos'),
+                selected: sampul == 0,
+                onSelected: (_) => setState(() => sampul = 0),
+              ),
+              const SizedBox(height: 8),
+              PilihTemplate(
+                daftar: desain,
+                dipilih: sampul - 1,
+                ubah: (i) => setState(() => sampul = i + 1),
+                tinggi: 110,
+              ),
+              const SizedBox(height: 12),
               draf.isian('judul', 'Judul makalah'),
               draf.isian('nama', 'Nama penyusun (boleh beberapa)', baris: 2),
               draf.isian('nim', 'NIM / NIS'),

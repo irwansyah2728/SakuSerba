@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import '../setelan.dart';
 import '../tampilan.dart';
+import 'bantuan.dart';
 import 'daftar_fitur.dart';
 import 'pengaturan.dart';
 
@@ -64,6 +65,11 @@ class _BerandaState extends State<Beranda> {
                 ),
               ),
               const SizedBox(width: 6),
+              IconButton.filledTonal(
+                tooltip: 'Bantuan',
+                icon: const Icon(Icons.question_mark_rounded),
+                onPressed: () => bukaBantuan(context, setelan),
+              ),
               IconButton.filledTonal(
                 tooltip: 'Pengaturan',
                 icon: const Icon(Icons.settings_rounded),

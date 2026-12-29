@@ -1,7 +1,11 @@
 import 'dart:typed_data';
+import 'dart:convert';
 import 'package:flutter/material.dart';
+import 'package:image_picker/image_picker.dart';
 import 'package:pdf/pdf.dart';
 import 'package:pdf/widgets.dart' as pw;
+import 'package:shared_preferences/shared_preferences.dart';
+import 'draf.dart';
 import 'pratinjau.dart';
 import 'tanda_tangan.dart';
 
@@ -88,7 +92,8 @@ final _jenis = [
 ];
 
 class Surat extends StatefulWidget {
-  const Surat({super.key});
+  const Surat({super.key, required this.prefs});
+  final SharedPreferences prefs;
 
   @override
   State<Surat> createState() => _SuratState();
@@ -99,10 +104,22 @@ class _SuratState extends State<Surat> {
   final kota = TextEditingController();
   final isian = [for (var i = 0; i < 6; i++) TextEditingController()];
   Uint8List? tanda;
+  late final kop = Draf(widget.prefs, 'kop');
+  late String? logo = widget.prefs.getString('kopLogo');
+
+  Future<void> pilihLogo() async {
+    final file = await ImagePicker()
+        .pickImage(source: ImageSource.gallery, maxWidth: 400);
+    if (file == null) return;
+    final data = base64Encode(await file.readAsBytes());
+    await widget.prefs.setString('kopLogo', data);
+    if (mounted) setState(() => logo = data);
+  }
 
   @override
   void dispose() {
     kota.dispose();
+    kop.dispose();
     for (final c in isian) {
       c.dispose();
     }
@@ -125,20 +142,55 @@ class _SuratState extends State<Surat> {
     ];
     final gambar = tanda == null ? null : pw.MemoryImage(tanda!);
     final tempat = kota.text.trim().isEmpty ? '' : '${kota.text.trim()}, ';
-    final doc = pw.Document();
+    final doc = pw.Document(
+      theme: pw.ThemeData.withFont(
+        base: pw.Font.times(),
+        bold: pw.Font.timesBold(),
+      ),
+    );
+    final namaKop = bersih(kop.teks('nama'));
+    final gambarKop = logo == null ? null : pw.MemoryImage(base64Decode(logo!));
     doc.addPage(
       pw.MultiPage(
         pageFormat: PdfPageFormat.a4,
         margin: const pw.EdgeInsets.all(56),
         build: (_) => [
+          if (namaKop.isNotEmpty) ...[
+            pw.Row(
+              children: [
+                if (gambarKop != null) pw.Image(gambarKop, height: 60),
+                pw.Expanded(
+                  child: pw.Column(
+                    children: [
+                      pw.Text(namaKop.toUpperCase(),
+                          textAlign: pw.TextAlign.center,
+                          style: pw.TextStyle(
+                              fontSize: 17, fontWeight: pw.FontWeight.bold)),
+                      pw.Text(bersih(kop.teks('alamat')),
+                          textAlign: pw.TextAlign.center,
+                          style: const pw.TextStyle(fontSize: 10)),
+                    ],
+                  ),
+                ),
+                if (gambarKop != null) pw.SizedBox(width: 60),
+              ],
+            ),
+            pw.SizedBox(height: 8),
+            pw.Container(height: 2.5, color: PdfColors.black),
+            pw.SizedBox(height: 2),
+            pw.Container(height: 0.7, color: PdfColors.black),
+            pw.SizedBox(height: 22),
+          ],
           pw.Center(
             child: pw.Text(j.judul,
                 style: pw.TextStyle(
-                    fontSize: 16, fontWeight: pw.FontWeight.bold)),
+                    fontSize: 14,
+                    fontWeight: pw.FontWeight.bold,
+                    decoration: pw.TextDecoration.underline)),
           ),
           pw.SizedBox(height: 24),
           for (final p in j.susun(nilai)) ...[
-            pw.Text(p,
+            pw.Text(bersih(p),
                 style: const pw.TextStyle(fontSize: 12, lineSpacing: 4)),
             pw.SizedBox(height: 14),
           ],
@@ -147,13 +199,13 @@ class _SuratState extends State<Surat> {
             alignment: pw.Alignment.centerRight,
             child: pw.Column(
               children: [
-                pw.Text('$tempat${tanggalPanjang(DateTime.now())}'),
+                pw.Text(bersih('$tempat${tanggalPanjang(DateTime.now())}')),
                 pw.Text('Hormat saya,'),
                 if (gambar != null)
                   pw.Image(gambar, height: 60)
                 else
                   pw.SizedBox(height: 60),
-                pw.Text(nilai[0]),
+                pw.Text(bersih(nilai[0])),
               ],
             ),
           ),
@@ -189,6 +241,22 @@ class _SuratState extends State<Surat> {
               ],
             ),
             const SizedBox(height: 16),
+            ExpansionTile(
+              tilePadding: EdgeInsets.zero,
+              shape: const Border(),
+              title: const Text('Kop surat (boleh kosong)'),
+              children: [
+                const SizedBox(height: 4),
+                kop.isian('nama', 'Nama instansi / organisasi'),
+                kop.isian('alamat', 'Alamat dan kontak', baris: 2),
+                OutlinedButton.icon(
+                  onPressed: pilihLogo,
+                  icon: const Icon(Icons.image_rounded),
+                  label: Text(logo == null ? 'Pilih logo' : 'Ganti logo'),
+                ),
+                const SizedBox(height: 12),
+              ],
+            ),
             for (var i = 0; i < j.isian.length; i++)
               Padding(
                 padding: const EdgeInsets.only(bottom: 12),

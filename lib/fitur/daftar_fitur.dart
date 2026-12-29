@@ -43,7 +43,7 @@ final daftarFitur = <String, Fitur>{
     'Sertifikat',
     'Buat PDF massal',
     Icons.workspace_premium_rounded,
-    (_) => const Sertifikat(),
+    (s) => Sertifikat(prefs: s.prefs),
   ),
   'catatan': Fitur(
     'Catatan',
@@ -103,7 +103,7 @@ final daftarFitur = <String, Fitur>{
     'Surat Otomatis',
     'Izin, lamaran, kuasa',
     Icons.mail_rounded,
-    (_) => const Surat(),
+    (s) => Surat(prefs: s.prefs),
   ),
   'scan': Fitur(
     'Scan Dokumen',
