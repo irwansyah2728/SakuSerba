@@ -1,3 +1,3 @@
 Yang baru:
-- Pengaturan dirapikan menjadi menu per kelompok
-- Tentang pembuat dengan latar video
+- Video di Tentang pembuat tampil utuh
+- Animasi intro baru yang lebih hidup
