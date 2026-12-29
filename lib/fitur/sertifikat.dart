@@ -5,6 +5,7 @@ import 'package:image_picker/image_picker.dart';
 import 'package:pdf/pdf.dart';
 import 'package:pdf/widgets.dart' as pw;
 import 'package:shared_preferences/shared_preferences.dart';
+import '../efek.dart';
 import 'desain.dart';
 import 'draf.dart';
 import 'pratinjau.dart';
@@ -110,8 +111,25 @@ class _SertifikatState extends State<Sertifikat> {
     final huruf = await muatHuruf();
     final utama = PdfColor.fromInt(g.utama);
     final aksen = PdfColor.fromInt(g.aksen);
-    final gambarLogo = [for (final l in logo) pw.MemoryImage(base64Decode(l))];
-    final gambarTanda = tanda == null ? null : pw.MemoryImage(tanda!);
+    final logoSaya = widget.prefs.getString('logoSaya');
+    final gambarLogo = [
+      for (final l in logo.isNotEmpty ? logo : [if (logoSaya != null) logoSaya])
+        pw.MemoryImage(base64Decode(l)),
+    ];
+    final ttdSaya = widget.prefs.getString('ttdSaya');
+    final ttd = tanda ?? (ttdSaya == null ? null : base64Decode(ttdSaya));
+    final gambarTanda = ttd == null ? null : pw.MemoryImage(ttd);
+    final tinggi = tinggiLogo(widget.prefs, const [48, 64, 82]);
+
+    /// Satu baris, mengecil sendiri kalau kepanjangan.
+    pw.Widget sebaris(String teks, pw.TextStyle s, double h) => pw.SizedBox(
+          width: 600,
+          height: h,
+          child: pw.FittedBox(
+            fit: pw.BoxFit.scaleDown,
+            child: pw.Text(teks, style: s),
+          ),
+        );
     String v(String k) => bersih(draf.teks(k));
 
     pw.TextStyle gaya(pw.Font f, double ukuran,
@@ -143,7 +161,7 @@ class _SertifikatState extends State<Sertifikat> {
 
     pw.Widget kotak(pw.Widget isi) => pw.Container(
           padding:
-              const pw.EdgeInsets.symmetric(horizontal: 14, vertical: 8),
+              const pw.EdgeInsets.symmetric(horizontal: 10, vertical: 6),
           decoration: const pw.BoxDecoration(
             color: PdfColors.white,
             borderRadius: pw.BorderRadius.all(pw.Radius.circular(20)),
@@ -165,7 +183,7 @@ class _SertifikatState extends State<Sertifikat> {
             children: [
               if (gambarLogo.isNotEmpty)
                 pw.Positioned(
-                  top: 20,
+                  top: 16,
                   left: 30,
                   right: 30,
                   child: pw.Row(
@@ -174,12 +192,12 @@ class _SertifikatState extends State<Sertifikat> {
                         : pw.MainAxisAlignment.spaceBetween,
                     children: [
                       for (final l in gambarLogo)
-                        kotak(pw.Image(l, height: 36)),
+                        kotak(pw.Image(l, height: tinggi)),
                     ],
                   ),
                 ),
               pw.Positioned(
-                top: 84,
+                top: gambarLogo.isEmpty ? 84 : tinggi + 36,
                 left: 110,
                 right: 110,
                 bottom: 172,
@@ -195,10 +213,10 @@ class _SertifikatState extends State<Sertifikat> {
                             pw.Text(v('nomor'),
                                 style: gaya(huruf.biasa, 11)),
                           pw.SizedBox(height: 4),
-                          pw.Text(v('judul'),
-                              style: gaya(huruf.tegas, 38, utama, 6)),
-                          pw.Text(v('sub'),
-                              style: gaya(huruf.biasa, 13, utama, 8)),
+                          sebaris(v('judul'),
+                              gaya(huruf.tegas, 38, utama, 6), 50),
+                          sebaris(v('sub'),
+                              gaya(huruf.biasa, 13, utama, 8), 20),
                           pw.SizedBox(height: 10),
                           pw.Text('Diberikan Kepada:',
                               style: gaya(huruf.tebal, 12)),
@@ -354,6 +372,7 @@ class _SertifikatState extends State<Sertifikat> {
                 ],
               ),
               const SizedBox(height: 8),
+              PilihUkuranLogo(prefs: widget.prefs),
               OutlinedButton.icon(
                 onPressed: buatTanda,
                 icon: const Icon(Icons.draw_rounded),
@@ -368,6 +387,7 @@ class _SertifikatState extends State<Sertifikat> {
                     return;
                   }
                   bukaPratinjau(context, 'sertifikat.pdf', susun);
+                  rayakan(context);
                 },
                 icon: const Icon(Icons.picture_as_pdf_rounded),
                 label: const Text('Buat PDF'),

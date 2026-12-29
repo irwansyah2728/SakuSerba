@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+import '../efek.dart';
 import '../pengingat.dart';
 import 'simpan.dart';
 
@@ -66,6 +67,7 @@ class _TugasState extends State<Tugas> {
     });
     input.clear();
     simpan();
+    centang(context);
   }
 
   @override

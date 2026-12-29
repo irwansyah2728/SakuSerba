@@ -176,10 +176,13 @@ final daftarFitur = <String, Fitur>{
 /// Mencegah halaman terbuka dua kali kalau diketuk cepat.
 void bukaFitur(BuildContext context, Setelan setelan, String id) {
   if (ModalRoute.of(context)?.isCurrent != true) return;
+  final terakhir = setelan.prefs.getStringList('terakhir') ?? <String>[];
+  setelan.prefs.setStringList(
+      'terakhir', [id, ...terakhir.where((x) => x != id)].take(3).toList());
   Navigator.push(
     context,
     MaterialPageRoute<void>(
       builder: (_) => daftarFitur[id]!.halaman(setelan),
     ),
-  );
+  ).then((_) => setelan.muatUlang());
 }

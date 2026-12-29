@@ -74,6 +74,17 @@ if (-not (Select-String -Path $m -Pattern "android.speech.RecognitionService" -Q
   (Get-Content $m) -replace '</manifest>', "    <queries><intent><action android:name=`"android.speech.RecognitionService`"/></intent></queries>`n</manifest>" | Set-Content $m
 }
 
+# alarm: izin jam tepat dan tombol Matikan
+foreach ($izin in 'android.permission.USE_EXACT_ALARM"', 'android.permission.SCHEDULE_EXACT_ALARM" android:maxSdkVersion="32"', 'android.permission.VIBRATE"') {
+  $nama = $izin.Split('"')[0]
+  if (-not (Select-String -Path $m -SimpleMatch "$nama`"" -Quiet)) {
+    (Get-Content $m) -replace '<application', "<uses-permission android:name=`"$izin/>`n    <application" | Set-Content $m
+  }
+}
+if (-not (Select-String -Path $m -Pattern "ActionBroadcastReceiver" -Quiet)) {
+  (Get-Content $m) -replace '</application>', "    <receiver android:exported=`"false`" android:name=`"com.dexterous.flutterlocalnotifications.ActionBroadcastReceiver`" />`n    </application>" | Set-Content $m
+}
+
 "Laporan pengujian SakuSerba v$v" | Out-File laporan.txt
 flutter pub get | Tee-Object -FilePath laporan.txt -Append
 Cek

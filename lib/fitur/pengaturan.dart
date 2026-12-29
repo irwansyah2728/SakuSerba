@@ -1,10 +1,17 @@
+import 'dart:convert';
+import 'dart:typed_data';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import 'package:image_picker/image_picker.dart';
 import 'package:package_info_plus/package_info_plus.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 import 'package:url_launcher/url_launcher.dart';
 import '../setelan.dart';
 import '../update.dart';
+import '../pengingat.dart';
 import 'cadangan.dart';
+import 'desain.dart';
+import 'tanda_tangan.dart';
 
 void bukaPengaturan(BuildContext context, Setelan setelan) {
   if (ModalRoute.of(context)?.isCurrent != true) return;
@@ -32,7 +39,9 @@ class _InfoVersiState extends State<_InfoVersi> {
 
   Future<void> cek() async {
     setState(() => terbaru = versiTerbaru());
-    await cekUpdate(context, manual: true);
+    final p = await SharedPreferences.getInstance();
+    if (!mounted) return;
+    await cekUpdate(context, manual: true, prefs: p);
   }
 
   @override
@@ -148,6 +157,180 @@ class _AturPinState extends State<_AturPin> {
 const _linkUnduh =
     'https://github.com/irwansyah2728/SakuSerba/releases/latest/download/SakuSerba.apk';
 
+Future<void> _pilihGambar(Setelan setelan, String kunci, double lebar) async {
+  final file = await ImagePicker()
+      .pickImage(source: ImageSource.gallery, maxWidth: lebar);
+  if (file == null) return;
+  await setelan.prefs.setString(kunci, base64Encode(await file.readAsBytes()));
+  setelan.muatUlang();
+}
+
+class _Profil extends StatefulWidget {
+  const _Profil({required this.setelan});
+  final Setelan setelan;
+
+  @override
+  State<_Profil> createState() => _ProfilState();
+}
+
+class _ProfilState extends State<_Profil> {
+  late final nama = TextEditingController(
+      text: widget.setelan.prefs.getString('profilNama') ?? '');
+
+  @override
+  void dispose() {
+    nama.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final foto = widget.setelan.prefs.getString('profilFoto');
+    return Column(
+      children: [
+        GestureDetector(
+          onTap: () => _pilihGambar(widget.setelan, 'profilFoto', 400),
+          child: CircleAvatar(
+            radius: 48,
+            backgroundImage:
+                foto == null ? null : MemoryImage(base64Decode(foto)),
+            child: foto == null
+                ? const Icon(Icons.add_a_photo_rounded, size: 34)
+                : null,
+          ),
+        ),
+        const SizedBox(height: 8),
+        const Text('Ketuk untuk ganti foto'),
+        const SizedBox(height: 12),
+        TextField(
+          controller: nama,
+          decoration: const InputDecoration(labelText: 'Nama panggilan'),
+          onChanged: (v) {
+            widget.setelan.prefs.setString('profilNama', v.trim());
+          },
+        ),
+      ],
+    );
+  }
+}
+
+/// Logo dan tanda tangan yang dipakai di semua dokumen.
+class _Dokumen extends StatelessWidget {
+  const _Dokumen({required this.setelan});
+  final Setelan setelan;
+
+  Widget baris(String judul, String kunci, VoidCallback pilih) {
+    final data = setelan.prefs.getString(kunci);
+    return ListTile(
+      contentPadding: EdgeInsets.zero,
+      leading: Container(
+        width: 56,
+        height: 56,
+        color: Colors.white,
+        child: data == null
+            ? const Icon(Icons.add_rounded, color: Colors.black54)
+            : Image.memory(base64Decode(data)),
+      ),
+      title: Text(judul),
+      subtitle: Text(data == null ? 'Belum ada' : 'Tersimpan'),
+      trailing: data == null
+          ? null
+          : IconButton(
+              icon: const Icon(Icons.delete_outline_rounded),
+              onPressed: () async {
+                await setelan.prefs.remove(kunci);
+                setelan.muatUlang();
+              },
+            ),
+      onTap: pilih,
+    );
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        baris('Logo saya', 'logoSaya',
+            () => _pilihGambar(setelan, 'logoSaya', 600)),
+        baris('Tanda tangan saya', 'ttdSaya', () async {
+          final data = await Navigator.push<Uint8List>(
+            context,
+            MaterialPageRoute(builder: (_) => const TandaTangan()),
+          );
+          if (data == null) return;
+          await setelan.prefs.setString('ttdSaya', base64Encode(data));
+          setelan.muatUlang();
+        }),
+        const SizedBox(height: 8),
+        PilihUkuranLogo(prefs: setelan.prefs),
+      ],
+    );
+  }
+}
+
+class _Alarm extends StatelessWidget {
+  const _Alarm({required this.setelan});
+  final Setelan setelan;
+
+  Future<void> terapkan() async {
+    setelan.muatUlang();
+    await Pengingat.sinkron(setelan.prefs);
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final p = setelan.prefs;
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        SwitchListTile(
+          contentPadding: EdgeInsets.zero,
+          title: const Text('Bunyi sampai dimatikan'),
+          value: Pengingat.pakaiAlarm(p),
+          onChanged: (v) async {
+            await p.setBool('pakaiAlarm', v);
+            await terapkan();
+          },
+        ),
+        Wrap(
+          spacing: 8,
+          children: [
+            for (var i = 0; i < Pengingat.suara.length; i++)
+              ChoiceChip(
+                label: Text(Pengingat.suara[i].$1),
+                selected: Pengingat.indeksSuara(p) == i,
+                onSelected: (_) async {
+                  await p.setInt('suaraAlarm', i);
+                  await terapkan();
+                },
+              ),
+          ],
+        ),
+        const SizedBox(height: 12),
+        FilledButton.icon(
+          onPressed: () async {
+            final pesan = ScaffoldMessenger.of(context);
+            final berhasil = await Pengingat.tes(p);
+            pesan.showSnackBar(SnackBar(
+              duration: const Duration(seconds: 20),
+              content: Text(berhasil
+                  ? 'Alarm tes berbunyi'
+                  : 'Alarm gagal. Cek izin notifikasi.'),
+              action: berhasil
+                  ? const SnackBarAction(
+                      label: 'Matikan', onPressed: Pengingat.hentikanTes)
+                  : null,
+            ));
+          },
+          icon: const Icon(Icons.alarm_on_rounded),
+          label: const Text('Tes alarm'),
+        ),
+      ],
+    );
+  }
+}
+
 class Pengaturan extends StatelessWidget {
   const Pengaturan({super.key, required this.setelan});
   final Setelan setelan;
@@ -239,7 +422,23 @@ class Pengaturan extends StatelessWidget {
               },
             ),
           ]),
-          kelompok(context, 'Backup data', [Cadangan(setelan: setelan)]),
+          kelompok(context, 'Profil', [_Profil(setelan: setelan)]),
+          kelompok(context, 'Logo & tanda tangan', [
+            _Dokumen(setelan: setelan),
+          ]),
+          kelompok(context, 'Alarm', [_Alarm(setelan: setelan)]),
+          kelompok(context, 'Backup data', [
+            Cadangan(setelan: setelan),
+            SwitchListTile(
+              contentPadding: EdgeInsets.zero,
+              title: const Text('Ingatkan backup tiap minggu'),
+              value: setelan.prefs.getBool('ingatBackup') ?? true,
+              onChanged: (v) async {
+                await setelan.prefs.setBool('ingatBackup', v);
+                setelan.muatUlang();
+              },
+            ),
+          ]),
           kelompok(context, 'Tampilan', [
             SwitchListTile(
               contentPadding: EdgeInsets.zero,
@@ -267,6 +466,14 @@ class Pengaturan extends StatelessWidget {
                     ),
                   ),
               ],
+            ),
+          ]),
+          kelompok(context, 'Saran & lapor error', [
+            kontak(
+              Icons.feedback_rounded,
+              'Kirim lewat WhatsApp',
+              'Ceritakan saran atau masalahnya',
+              'https://wa.me/6285122630874?text=${Uri.encodeComponent('Saran/laporan SakuSerba: ')}',
             ),
           ]),
           kelompok(context, 'Versi aplikasi & update', const [_InfoVersi()]),

@@ -111,7 +111,9 @@ class _MakalahState extends State<Makalah> {
     String v(String k) => bersih(draf.teks(k));
     final tebal = pw.TextStyle(fontSize: 14, fontWeight: pw.FontWeight.bold);
     const biasa = pw.TextStyle(fontSize: 12, lineSpacing: 6);
-    final gambar = logo == null ? null : pw.MemoryImage(base64Decode(logo!));
+    final data = logo ?? widget.prefs.getString('logoSaya');
+    final gambar = data == null ? null : pw.MemoryImage(base64Decode(data));
+    final tinggi = tinggiLogo(widget.prefs, const [120, 150, 180]);
 
     pw.Widget judulBab(String a, String b) => pw.Padding(
           padding: const pw.EdgeInsets.only(bottom: 20),
@@ -169,7 +171,7 @@ class _MakalahState extends State<Makalah> {
               pw.SizedBox(height: 12),
               if (v('dosen').isNotEmpty) pw.Text('Dosen/Guru: ${v('dosen')}'),
               pw.Spacer(),
-              if (gambar != null) pw.Image(gambar, height: 120),
+              if (gambar != null) pw.Image(gambar, height: tinggi),
               pw.Spacer(),
               pw.Text('Disusun oleh:'),
               pw.Text(v('nama'), textAlign: pw.TextAlign.center),
@@ -278,6 +280,7 @@ class _MakalahState extends State<Makalah> {
                 icon: const Icon(Icons.image_rounded),
                 label: Text(logo == null ? 'Pilih logo' : 'Ganti logo'),
               ),
+              PilihUkuranLogo(prefs: widget.prefs),
               const SizedBox(height: 16),
               const Text(
                 'Draf AI bisa salah. Baca, perbaiki, dan isi daftar pustaka '

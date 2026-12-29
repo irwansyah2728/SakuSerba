@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+import '../efek.dart';
+import '../pengingat.dart';
 import 'simpan.dart';
 
 const _hari = [
@@ -17,13 +19,17 @@ class Jadwal extends StatefulWidget {
 class _JadwalState extends State<Jadwal> {
   late final data = bacaData(widget.prefs, 'jadwal');
 
-  void simpan() => tulisData(widget.prefs, 'jadwal', data);
+  Future<void> simpan() async {
+    tulisData(widget.prefs, 'jadwal', data);
+    await Pengingat.sinkron(widget.prefs);
+  }
 
   Future<void> tambah() async {
     var hariKe = DateTime.now().weekday - 1;
     var jam = '';
     var nama = '';
     var ruang = '';
+    var ingat = true;
     final ok = await showDialog<bool>(
       context: context,
       builder: (dialog) => StatefulBuilder(
@@ -60,6 +66,12 @@ class _JadwalState extends State<Jadwal> {
                       const InputDecoration(labelText: 'Ruang / pengajar'),
                   onChanged: (v) => ruang = v.trim(),
                 ),
+                SwitchListTile(
+                  contentPadding: EdgeInsets.zero,
+                  title: const Text('Alarm saat mulai'),
+                  value: ingat,
+                  onChanged: (v) => ubah(() => ingat = v),
+                ),
               ],
             ),
           ),
@@ -78,10 +90,19 @@ class _JadwalState extends State<Jadwal> {
     );
     if (ok != true || nama.isEmpty || !mounted) return;
     setState(() {
-      data.add({'h': hariKe, 'j': jam, 'm': nama, 'r': ruang});
+      data.add(
+          {'h': hariKe, 'j': jam, 'm': nama, 'r': ruang, 'g': ingat});
       data.sort((a, b) => (a['j'] as String).compareTo(b['j'] as String));
     });
-    simpan();
+    centang(context);
+    if (ingat) {
+      if (Pengingat.jamMulai(jam) == null) {
+        ScaffoldMessenger.of(context).showSnackBar(const SnackBar(
+            content: Text('Alarm butuh jam, contoh 07.30')));
+      }
+      await Pengingat.mintaIzin();
+    }
+    await simpan();
   }
 
   @override
@@ -109,6 +130,9 @@ class _JadwalState extends State<Jadwal> {
                   child: ListTile(
                     title: Text(d['m'] as String),
                     subtitle: Text('${d['j']} ${d['r']}'),
+                    leading: d['g'] == true
+                        ? const Icon(Icons.alarm_rounded)
+                        : null,
                     trailing: IconButton(
                       icon: const Icon(Icons.delete_outline_rounded),
                       onPressed: () {

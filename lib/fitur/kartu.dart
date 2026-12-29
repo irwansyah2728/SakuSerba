@@ -62,7 +62,9 @@ class _KartuUndanganState extends State<KartuUndangan> {
     final huruf = await muatHuruf();
     final teks = PdfColor.fromInt(g.$3);
     final aksen = PdfColor.fromInt(g.$4);
-    final gambar = logo == null ? null : pw.MemoryImage(base64Decode(logo!));
+    final data = logo ?? widget.prefs.getString('logoSaya');
+    final gambar = data == null ? null : pw.MemoryImage(base64Decode(data));
+    final tinggi = tinggiLogo(widget.prefs, const [30, 42, 54]);
 
     pw.Widget kartu() => pw.SizedBox(
           width: 90 * mm,
@@ -77,12 +79,17 @@ class _KartuUndanganState extends State<KartuUndangan> {
                 bottom: 14,
                 child: pw.SizedBox(
                   width: 140,
-                  child: pw.Column(
+                  child: pw.FittedBox(
+                    fit: pw.BoxFit.scaleDown,
+                    child: pw.SizedBox(
+                      width: 140,
+                      child: pw.Column(
+                    mainAxisSize: pw.MainAxisSize.min,
                     crossAxisAlignment: pw.CrossAxisAlignment.start,
                     mainAxisAlignment: pw.MainAxisAlignment.center,
                     children: [
                       if (gambar != null) ...[
-                        pw.Image(gambar, height: 26),
+                        pw.Image(gambar, height: tinggi),
                         pw.SizedBox(height: 6),
                       ],
                       pw.Text(v('nama'),
@@ -105,6 +112,8 @@ class _KartuUndanganState extends State<KartuUndangan> {
                                   fontSize: 7,
                                   color: teks)),
                     ],
+                  ),
+                    ),
                   ),
                 ),
               ),
@@ -275,6 +284,7 @@ class _KartuUndanganState extends State<KartuUndangan> {
                   label: Text(logo == null ? 'Pilih logo' : 'Ganti logo'),
                 ),
                 const SizedBox(height: 12),
+                PilihUkuranLogo(prefs: widget.prefs),
               ],
               FilledButton.icon(
                 onPressed: () {

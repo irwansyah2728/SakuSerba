@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+import '../efek.dart';
 import '../pengingat.dart';
 import 'simpan.dart';
 
@@ -41,6 +42,7 @@ class _RutinState extends State<Rutin> {
           'a': true,
         }));
     nama.clear();
+    centang(context);
     await Pengingat.mintaIzin();
     await simpan();
   }

@@ -5,6 +5,7 @@ import 'package:image_picker/image_picker.dart';
 import 'package:pdf/pdf.dart';
 import 'package:pdf/widgets.dart' as pw;
 import 'package:shared_preferences/shared_preferences.dart';
+import 'desain.dart';
 import 'pratinjau.dart';
 import 'simpan.dart';
 
@@ -117,7 +118,9 @@ class _NotaState extends State<Nota> {
 
   Future<Uint8List> susun(int nomor) async {
     final doc = pw.Document();
-    final gambar = logo == null ? null : pw.MemoryImage(base64Decode(logo!));
+    final data = logo ?? widget.prefs.getString('logoSaya');
+    final gambar = data == null ? null : pw.MemoryImage(base64Decode(data));
+    final tinggi = tinggiLogo(widget.prefs, const [60, 80, 100]);
     final dibayar = angka(bayar.text);
     pw.Widget baris(String kiri, String kanan, {bool tebal = false}) {
       final gaya = tebal
@@ -137,7 +140,7 @@ class _NotaState extends State<Nota> {
         pageFormat: PdfPageFormat.a5,
         build: (_) => [
           if (gambar != null)
-            pw.Center(child: pw.Image(gambar, height: 50)),
+            pw.Center(child: pw.Image(gambar, height: tinggi)),
           pw.Center(
             child: pw.Text(
               toko.text.isEmpty ? 'NOTA' : toko.text,
@@ -211,6 +214,7 @@ class _NotaState extends State<Nota> {
               label: Text(logo == null ? 'Pilih logo' : 'Ganti logo'),
             ),
             const SizedBox(height: 12),
+            PilihUkuranLogo(prefs: widget.prefs),
             isian(pembeli, 'Nama pembeli'),
             for (var i = 0; i < barang.length; i++)
               Card(

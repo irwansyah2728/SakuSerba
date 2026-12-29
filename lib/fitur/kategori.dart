@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
+import '../efek.dart';
 import '../setelan.dart';
 import '../tampilan.dart';
-import 'pengaturan.dart';
 
 class Kategori extends StatelessWidget {
   const Kategori({
@@ -21,18 +21,27 @@ class Kategori extends StatelessWidget {
       appBar: AppBar(
         backgroundColor: Colors.transparent,
         title: Text(judul),
-        actions: [
-          IconButton(
-            tooltip: 'Pengaturan',
-            icon: const Icon(Icons.settings_rounded),
-            onPressed: () => bukaPengaturan(context, setelan),
-          ),
-        ],
+        actions: [TombolPengaturan(setelan: setelan)],
       ),
       body: ListView(
-        padding: const EdgeInsets.all(20),
+        padding: const EdgeInsets.fromLTRB(20, 12, 20, 90),
         children: [
-          for (final id in isi) KartuFitur(setelan: setelan, id: id),
+          LayoutBuilder(
+            builder: (_, c) => Wrap(
+              spacing: 12,
+              runSpacing: 12,
+              children: [
+                for (var i = 0; i < isi.length; i++)
+                  SizedBox(
+                    width: (c.maxWidth - 12) / 2,
+                    child: Muncul(
+                      urutan: i,
+                      child: KartuFitur(setelan: setelan, id: isi[i]),
+                    ),
+                  ),
+              ],
+            ),
+          ),
         ],
       ),
     );

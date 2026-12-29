@@ -1,4 +1,7 @@
 Yang baru:
-- Template baru: 6 sertifikat, 3 kartu nama, 3 undangan, sampul makalah
-- CV dengan 3 desain, surat dengan kop
-- Menu tanda tanya: penjelasan aplikasi dan fitur
+- Alarm berbunyi sampai dimatikan untuk tugas, pengingat, dan jadwal
+- 5 menu bawah dan tombol Asisten AI
+- Beranda baru: foto profil, agenda hari ini, ringkasan uang
+- Ikon menu dan logo dokumen lebih besar
+- Profil, logo dan tanda tangan tersimpan, tes alarm
+- Animasi intro, confetti, dan halaman update baru

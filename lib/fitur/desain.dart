@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:pdf/widgets.dart' as pw;
 import 'package:printing/printing.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
 /// Gambar latar template dari assets/tpl.
 Future<pw.ImageProvider> muatLatar(String nama) async {
@@ -92,6 +93,44 @@ class PilihTemplate extends StatelessWidget {
                   ],
                 ),
               ),
+            ),
+        ],
+      ),
+    );
+  }
+}
+
+/// Tinggi logo di PDF menurut pilihan Kecil, Sedang, atau Besar.
+double tinggiLogo(SharedPreferences p, List<double> pilihan) =>
+    pilihan[(p.getInt('ukuranLogo') ?? 1).clamp(0, 2)];
+
+class PilihUkuranLogo extends StatefulWidget {
+  const PilihUkuranLogo({super.key, required this.prefs});
+  final SharedPreferences prefs;
+
+  @override
+  State<PilihUkuranLogo> createState() => _PilihUkuranLogoState();
+}
+
+class _PilihUkuranLogoState extends State<PilihUkuranLogo> {
+  @override
+  Widget build(BuildContext context) {
+    final pilih = widget.prefs.getInt('ukuranLogo') ?? 1;
+    return Padding(
+      padding: const EdgeInsets.only(bottom: 12),
+      child: Wrap(
+        spacing: 8,
+        crossAxisAlignment: WrapCrossAlignment.center,
+        children: [
+          const Text('Ukuran logo:'),
+          for (final (i, n) in ['Kecil', 'Sedang', 'Besar'].indexed)
+            ChoiceChip(
+              label: Text(n),
+              selected: pilih == i,
+              onSelected: (_) async {
+                await widget.prefs.setInt('ukuranLogo', i);
+                if (mounted) setState(() {});
+              },
             ),
         ],
       ),

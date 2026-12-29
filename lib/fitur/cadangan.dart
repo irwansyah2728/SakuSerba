@@ -29,6 +29,7 @@ class Cadangan extends StatelessWidget {
       await file.writeAsString(jsonEncode({'app': 'SakuSerba', 'data': isi}));
       await SharePlus.instance
           .share(ShareParams(files: [XFile(file.path)]));
+      await p.setInt('backupTerakhir', DateTime.now().millisecondsSinceEpoch);
     } catch (_) {
       if (context.mounted) pesanSingkat(context, 'Gagal membuat backup');
     }

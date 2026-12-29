@@ -31,7 +31,8 @@ const _cara = <String, String>{
   'kalkulator': 'Diskon, cicilan, konversi satuan, rata-rata dan IPK.',
   'jadwal': 'Susun jadwal pelajaran atau kuliah per hari.',
   'belanja': 'Catat belanjaan dan centang yang sudah dibeli.',
-  'rutin': 'Pengingat yang berulang tiap hari, misalnya minum air atau obat.',
+  'rutin': 'Alarm yang berulang tiap hari, misalnya minum air atau obat. '
+      'Atur suaranya di Pengaturan.',
 };
 
 void bukaBantuan(BuildContext context, Setelan setelan) {
@@ -87,6 +88,11 @@ class Bantuan extends StatelessWidget {
             const SizedBox(height: 8),
             const Text('Ketuk bintang pada fitur favorit agar muncul di Aksi '
                 'cepat (maksimal 6).'),
+            const SizedBox(height: 6),
+            const Text('Tombol bulat di kanan bawah membuka Asisten AI.'),
+            const SizedBox(height: 6),
+            const Text('Kalau alarm tidak berbunyi, izinkan notifikasi dan '
+                'matikan penghemat baterai untuk SakuSerba.'),
           ]),
           const SizedBox(height: 16),
           Text('Fitur-fitur', style: judul),

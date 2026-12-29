@@ -5,6 +5,7 @@ import 'package:image_picker/image_picker.dart';
 import 'package:pdf/pdf.dart';
 import 'package:pdf/widgets.dart' as pw;
 import 'package:shared_preferences/shared_preferences.dart';
+import 'desain.dart';
 import 'draf.dart';
 import 'pratinjau.dart';
 import 'tanda_tangan.dart';
@@ -140,7 +141,9 @@ class _SuratState extends State<Surat> {
       for (var i = 0; i < j.isian.length; i++)
         isian[i].text.trim().isEmpty ? '..........' : isian[i].text.trim(),
     ];
-    final gambar = tanda == null ? null : pw.MemoryImage(tanda!);
+    final ttdSaya = widget.prefs.getString('ttdSaya');
+    final ttd = tanda ?? (ttdSaya == null ? null : base64Decode(ttdSaya));
+    final gambar = ttd == null ? null : pw.MemoryImage(ttd);
     final tempat = kota.text.trim().isEmpty ? '' : '${kota.text.trim()}, ';
     final doc = pw.Document(
       theme: pw.ThemeData.withFont(
@@ -149,7 +152,10 @@ class _SuratState extends State<Surat> {
       ),
     );
     final namaKop = bersih(kop.teks('nama'));
-    final gambarKop = logo == null ? null : pw.MemoryImage(base64Decode(logo!));
+    final data = logo ?? widget.prefs.getString('logoSaya');
+    final gambarKop =
+        data == null ? null : pw.MemoryImage(base64Decode(data));
+    final tinggi = tinggiLogo(widget.prefs, const [56, 72, 90]);
     doc.addPage(
       pw.MultiPage(
         pageFormat: PdfPageFormat.a4,
@@ -158,7 +164,12 @@ class _SuratState extends State<Surat> {
           if (namaKop.isNotEmpty) ...[
             pw.Row(
               children: [
-                if (gambarKop != null) pw.Image(gambarKop, height: 60),
+                if (gambarKop != null)
+                  pw.SizedBox(
+                    width: tinggi,
+                    height: tinggi,
+                    child: pw.Image(gambarKop, fit: pw.BoxFit.contain),
+                  ),
                 pw.Expanded(
                   child: pw.Column(
                     children: [
@@ -172,7 +183,7 @@ class _SuratState extends State<Surat> {
                     ],
                   ),
                 ),
-                if (gambarKop != null) pw.SizedBox(width: 60),
+                if (gambarKop != null) pw.SizedBox(width: tinggi),
               ],
             ),
             pw.SizedBox(height: 8),
@@ -255,6 +266,7 @@ class _SuratState extends State<Surat> {
                   label: Text(logo == null ? 'Pilih logo' : 'Ganti logo'),
                 ),
                 const SizedBox(height: 12),
+                PilihUkuranLogo(prefs: widget.prefs),
               ],
             ),
             for (var i = 0; i < j.isian.length; i++)

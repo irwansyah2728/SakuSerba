@@ -1,6 +1,7 @@
 import 'dart:math';
 import 'package:flutter/material.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+import '../efek.dart';
 import 'simpan.dart';
 
 class Keuangan extends StatefulWidget {
@@ -71,6 +72,7 @@ class _KeuanganState extends State<Keuangan> {
           'd': hari(DateTime.now()),
         }));
     tulisData(widget.prefs, 'keuangan', data);
+    centang(context);
   }
 
   Widget grafik(Color warna) {

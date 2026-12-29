@@ -16,7 +16,7 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.text('Beranda'), findsOneWidget);
 
-    await tester.tap(find.text('Harian'));
+    await tester.tap(find.text('Sekolah'));
     await tester.pumpAndSettle();
     await tester.tap(find.text('Catatan'));
     await tester.pumpAndSettle();
