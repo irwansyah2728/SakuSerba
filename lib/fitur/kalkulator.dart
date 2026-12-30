@@ -34,12 +34,16 @@ class Kalkulator extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return DefaultTabController(
-      length: 4,
+      length: 6,
       child: Scaffold(
         appBar: AppBar(
           title: const Text('Kalkulator'),
           bottom: const TabBar(
+            isScrollable: true,
+            tabAlignment: TabAlignment.start,
             tabs: [
+              Tab(text: 'Hitung'),
+              Tab(text: 'Zakat'),
               Tab(text: 'Diskon'),
               Tab(text: 'Cicilan'),
               Tab(text: 'Satuan'),
@@ -48,7 +52,14 @@ class Kalkulator extends StatelessWidget {
           ),
         ),
         body: const TabBarView(
-          children: [_Diskon(), _Cicilan(), _Satuan(), _Nilai()],
+          children: [
+            _Biasa(),
+            _Zakat(),
+            _Diskon(),
+            _Cicilan(),
+            _Satuan(),
+            _Nilai()
+          ],
         ),
       ),
     );
@@ -275,6 +286,188 @@ class _NilaiState extends State<_Nilai> {
           ),
         _hasil(context,
             'IPK: ${totalSks == 0 ? '-' : (mutu / totalSks).toStringAsFixed(2)}'),
+      ],
+    );
+  }
+}
+
+/// Menghitung deretan seperti 12+3×4. Kali dan bagi didahulukan.
+double? _hitung(String s) {
+  var total = 0.0, suku = 0.0;
+  var tandaSuku = 1.0;
+  var operasi = '';
+  final pola = RegExp(r'([+−×÷]?)(-?[0-9]*[.,]?[0-9]+(?:e[+-]?[0-9]+)?)');
+  for (final m in pola.allMatches(s)) {
+    final op = m[1]!;
+    final n = _desimal(m[2]!);
+    if (op == '×') {
+      suku *= n;
+    } else if (op == '÷') {
+      suku /= n;
+    } else {
+      total += tandaSuku * suku;
+      operasi = op;
+      tandaSuku = operasi == '−' ? -1 : 1;
+      suku = n;
+    }
+  }
+  final hasil = total + tandaSuku * suku;
+  return hasil.isFinite ? hasil : null;
+}
+
+class _Biasa extends StatefulWidget {
+  const _Biasa();
+
+  @override
+  State<_Biasa> createState() => _BiasaState();
+}
+
+class _BiasaState extends State<_Biasa> {
+  String teks = '';
+
+  static const tombol = [
+    'C', '⌫', '%', '÷', //
+    '7', '8', '9', '×',
+    '4', '5', '6', '−',
+    '1', '2', '3', '+',
+    '00', '0', ',', '=',
+  ];
+  static const _operasi = '+−×÷';
+
+  void tekan(String t) {
+    setState(() {
+      final akhir = teks.isEmpty ? '' : teks[teks.length - 1];
+      if (t == 'C') {
+        teks = '';
+      } else if (t == '⌫') {
+        if (teks.isNotEmpty) teks = teks.substring(0, teks.length - 1);
+      } else if (t == '=') {
+        final h = _hitung(teks);
+        teks = h == null ? '' : _rapi(h).replaceAll('.', ',');
+      } else if (t == '%') {
+        final m = RegExp(r'[0-9]*,?[0-9]+$').firstMatch(teks);
+        if (m != null) {
+          teks = teks.substring(0, m.start) +
+              _rapi(_desimal(m[0]!) / 100).replaceAll('.', ',');
+        }
+      } else if (_operasi.contains(t)) {
+        if (teks.isEmpty) return;
+        if (_operasi.contains(akhir)) {
+          teks = teks.substring(0, teks.length - 1);
+        }
+        teks += t;
+      } else {
+        if (teks.length < 40) teks += t;
+      }
+    });
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final gaya = Theme.of(context).textTheme;
+    final h = _hitung(teks);
+    return ListView(
+      padding: const EdgeInsets.all(20),
+      children: [
+        Text(teks.isEmpty ? '0' : teks,
+            textAlign: TextAlign.right, style: gaya.headlineMedium),
+        Text(teks.isEmpty || h == null ? ' ' : '= ${_rapi(h).replaceAll('.', ',')}',
+            textAlign: TextAlign.right, style: gaya.titleMedium),
+        const SizedBox(height: 12),
+        GridView.count(
+          crossAxisCount: 4,
+          shrinkWrap: true,
+          physics: const NeverScrollableScrollPhysics(),
+          mainAxisSpacing: 8,
+          crossAxisSpacing: 8,
+          childAspectRatio: 1.3,
+          children: [
+            for (final t in tombol)
+              FilledButton.tonal(
+                style: FilledButton.styleFrom(padding: EdgeInsets.zero),
+                onPressed: () => tekan(t),
+                child: Text(t, style: const TextStyle(fontSize: 22)),
+              ),
+          ],
+        ),
+      ],
+    );
+  }
+}
+
+class _Zakat extends StatefulWidget {
+  const _Zakat();
+
+  @override
+  State<_Zakat> createState() => _ZakatState();
+}
+
+class _ZakatState extends State<_Zakat> {
+  int jenis = 0;
+  int emas = 0, harta = 0, utang = 0, gaji = 0, orang = 1, beras = 0;
+
+  Widget kolom(String kunci, String label, int awal, ValueChanged<int> ubah) =>
+      Padding(
+        padding: const EdgeInsets.only(bottom: 12),
+        child: TextFormField(
+          key: ValueKey(kunci),
+          initialValue: awal == 0 ? '' : '$awal',
+          keyboardType: TextInputType.number,
+          decoration: InputDecoration(labelText: label),
+          onChanged: (v) => setState(() => ubah(angka(v))),
+        ),
+      );
+
+  String get hasil {
+    if (jenis == 2) {
+      final kg = orang * 2.5;
+      return 'Beras: ${_rapi(kg)} kg\nSetara uang: ${rupiah((kg * beras).round())}';
+    }
+    if (emas == 0) return 'Isi harga emas per gram dulu';
+    final nisab = jenis == 0 ? emas * 85 : (emas * 85 / 12).round();
+    final kena = jenis == 0 ? harta - utang : gaji;
+    final wajib = kena >= nisab;
+    return 'Nisab: ${rupiah(nisab)}\n'
+        '${wajib ? 'Zakat 2,5%: ${rupiah((kena * 0.025).round())}' : 'Belum mencapai nisab'}';
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return ListView(
+      padding: const EdgeInsets.all(20),
+      children: [
+        Wrap(
+          spacing: 8,
+          children: [
+            for (final (i, j)
+                in const ['Harta (maal)', 'Penghasilan', 'Fitrah'].indexed)
+              ChoiceChip(
+                label: Text(j),
+                selected: jenis == i,
+                onSelected: (_) => setState(() => jenis = i),
+              ),
+          ],
+        ),
+        const SizedBox(height: 12),
+        if (jenis != 2)
+          kolom('emas', 'Harga emas per gram hari ini (Rp)', emas,
+              (v) => emas = v),
+        if (jenis == 0) ...[
+          kolom('harta', 'Tabungan, emas, dan harta simpanan (Rp)', harta,
+              (v) => harta = v),
+          kolom('utang', 'Utang jatuh tempo (Rp)', utang, (v) => utang = v),
+        ],
+        if (jenis == 1)
+          kolom('gaji', 'Penghasilan per bulan (Rp)', gaji, (v) => gaji = v),
+        if (jenis == 2) ...[
+          kolom('orang', 'Jumlah jiwa', orang, (v) => orang = v),
+          kolom('beras', 'Harga beras per kg (Rp)', beras, (v) => beras = v),
+        ],
+        _hasil(context, hasil),
+        const Text(
+          'Perkiraan saja. Zakat harta berlaku setelah dimiliki satu tahun. '
+          'Cek ketentuan terbaru ke BAZNAS atau amil setempat.',
+        ),
       ],
     );
   }

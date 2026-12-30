@@ -87,7 +87,7 @@ final daftarFitur = <String, Fitur>{
     'Kode QR',
     'Scan dan buat',
     Icons.qr_code_rounded,
-    (_) => const KodeQr(),
+    (s) => KodeQr(prefs: s.prefs),
   ),
   'fotopdf': Fitur(
     'Foto ke PDF',

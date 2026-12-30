@@ -6,15 +6,15 @@ const _cara = <String, String>{
   'sertifikat': 'Pilih template, isi nama (satu baris satu orang), tambah '
       'logo dan tanda tangan, lalu Buat PDF. Teks dalam tanda kutip pada '
       'keterangan otomatis berwarna.',
-  'catatan': 'Tulis lalu ketuk +. Ketuk kaca pembesar untuk mencari.',
+  'catatan': 'Tulis lalu ketuk +. Ketuk catatan untuk beri judul, warna, atau sematkan.',
   'spin': 'Putar roda kalau bingung mau makan apa.',
-  'patungan': 'Isi total tagihan dan jumlah orang untuk dibagi rata.',
+  'patungan': 'Bagi rata atau isi pesanan tiap orang, lalu kirim ke WhatsApp.',
   'keuangan': 'Catat pemasukan dan pengeluaran, lihat grafik 7 hari.',
   'tugas': 'Tulis tugas, pilih tenggat dan jam, maka HP akan mengingatkan.',
-  'habit': 'Centang kebiasaan setiap hari.',
-  'qr': 'Scan kode QR atau buat kode QR sendiri.',
-  'fotopdf': 'Pilih beberapa foto lalu jadikan satu PDF.',
-  'nota': 'Isi nama toko, tambah barang, lalu Buat nota.',
+  'habit': 'Centang setiap hari. Ketuk nama kebiasaan untuk kalender bulanan.',
+  'qr': 'Scan kode, atau buat QR teks, WiFi, dan kontak.',
+  'fotopdf': 'Pilih ukuran, tambah foto, urutkan dengan panah, lalu Buat PDF.',
+  'nota': 'Isi nama toko, tambah barang, lalu Buat nota. Ikon jam untuk riwayat.',
   'surat': 'Pilih jenis surat, isi data, lalu Buat PDF. Kop surat boleh '
       'dikosongkan.',
   'scan': 'Foto dokumen, geser titik kuning untuk memotong, lalu Buat PDF.',
@@ -26,9 +26,8 @@ const _cara = <String, String>{
       'bagian. Periksa lagi sebelum dikumpulkan.',
   'cv': 'Isi data diri, pilih desain, lalu Buat CV.',
   'kartu': 'Pilih kartu nama atau undangan, pilih template, isi datanya.',
-  'absensi': 'Tambah nama, centang yang hadir, rekap PDF atau buat '
-      'sertifikat massal.',
-  'kalkulator': 'Diskon, cicilan, konversi satuan, rata-rata dan IPK.',
+  'absensi': 'Centang yang hadir lalu simpan, supaya muncul di rekap per tanggal.',
+  'kalkulator': 'Hitung biasa, zakat, diskon, cicilan, satuan, dan nilai.',
   'jadwal': 'Susun jadwal pelajaran atau kuliah per hari.',
   'belanja': 'Catat belanjaan dan centang yang sudah dibeli.',
   'proposal': 'Isi kegiatan dan anggaran (barang; jumlah; harga), lalu '

@@ -1,7 +1,9 @@
 Yang baru:
-- Proposal, Laporan PKL, Notulen, Kwitansi, undangan rapat
-- Riwayat dokumen
-- Daftar isi makalah bernomor halaman
-- Ekspor ke Word
-- Ambil nama sertifikat dari file
-- Tahan template untuk melihat besar
+- Kalkulator biasa dan zakat
+- Patungan beda per orang, kirim ke WhatsApp
+- QR WiFi dan kontak, riwayat scan
+- Foto ke PDF bisa diurutkan dan diperkecil
+- Kalender habit dan rekap absensi per tanggal
+- Catatan berjudul, berwarna, bisa disematkan
+- Riwayat nota dan obrolan AI
+- Draf ganda makalah dan surat

@@ -8,6 +8,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 import 'desain.dart';
 import 'draf.dart';
 import 'pratinjau.dart';
+import 'simpan.dart';
 import 'tanda_tangan.dart';
 import 'word.dart';
 
@@ -206,6 +207,68 @@ class _SuratState extends State<Surat> {
     if (data != null && mounted) setState(() => tanda = data);
   }
 
+  void simpanDraf() {
+    final data = bacaData(widget.prefs, 'suratDraf');
+    final j = _jenis[pilihan];
+    data.insert(0, {
+      'jenis': j.nama,
+      'isian': [for (var i = 0; i < j.isian.length; i++) isian[i].text],
+      'kota': kota.text,
+    });
+    tulisData(widget.prefs, 'suratDraf', data.take(20).toList());
+    pesanSingkat(context, 'Draf surat disimpan');
+  }
+
+  void daftarDraf() {
+    showModalBottomSheet<void>(
+      context: context,
+      showDragHandle: true,
+      builder: (_) => StatefulBuilder(
+        builder: (lembar, segar) {
+          final data = bacaData(widget.prefs, 'suratDraf');
+          return SafeArea(
+            child: ListView(
+              padding: const EdgeInsets.fromLTRB(16, 0, 16, 16),
+              children: [
+                if (data.isEmpty) const Text('Belum ada draf'),
+                for (var i = 0; i < data.length; i++)
+                  ListTile(
+                    title: Text('${data[i]['jenis']}'),
+                    subtitle: Text((data[i]['isian'] as List)
+                        .where((v) => '$v'.isNotEmpty)
+                        .take(2)
+                        .join(' - ')),
+                    onTap: () {
+                      final n =
+                          _jenis.indexWhere((j) => j.nama == data[i]['jenis']);
+                      if (n < 0) return;
+                      final nilai = data[i]['isian'] as List;
+                      setState(() {
+                        pilihan = n;
+                        for (var k = 0; k < isian.length; k++) {
+                          isian[k].text = k < nilai.length ? '${nilai[k]}' : '';
+                        }
+                        kota.text = '${data[i]['kota']}';
+                      });
+                      Navigator.pop(lembar);
+                    },
+                    trailing: IconButton(
+                      icon: const Icon(Icons.delete_outline_rounded),
+                      onPressed: () {
+                        data.removeAt(i);
+                        tulisData(widget.prefs, 'suratDraf', data);
+                        segar(() {});
+                      },
+                    ),
+                  ),
+              ],
+            ),
+          );
+        },
+      ),
+    );
+  }
+
   Future<void> word() async {
     final j = _jenis[pilihan];
     final nilai = [
@@ -318,7 +381,21 @@ class _SuratState extends State<Surat> {
   Widget build(BuildContext context) {
     final j = _jenis[pilihan];
     return Scaffold(
-      appBar: AppBar(title: const Text('Surat Otomatis')),
+      appBar: AppBar(
+        title: const Text('Surat Otomatis'),
+        actions: [
+          IconButton(
+            tooltip: 'Simpan draf',
+            icon: const Icon(Icons.save_rounded),
+            onPressed: simpanDraf,
+          ),
+          IconButton(
+            tooltip: 'Draf tersimpan',
+            icon: const Icon(Icons.folder_open_rounded),
+            onPressed: daftarDraf,
+          ),
+        ],
+      ),
       body: SafeArea(
         child: ListView(
           padding: const EdgeInsets.all(20),

@@ -128,6 +128,80 @@ class _NotaState extends State<Nota> {
     setState(() => barang.add(_Barang(nama, jumlah, harga)));
   }
 
+  /// Menyimpan nota ke riwayat, paling banyak 100.
+  void catat(int nomor, DateTime tanggal) {
+    final data = bacaData(widget.prefs, 'notaRiwayat')
+      ..removeWhere((r) => r['no'] == nomor);
+    data.insert(0, {
+      'no': nomor,
+      't': tanggal.millisecondsSinceEpoch,
+      'p': pembeli.text,
+      'u': bayar.text,
+      'b': [
+        for (final b in barang) [b.nama, b.jumlah, b.harga],
+      ],
+      'total': total,
+    });
+    tulisData(widget.prefs, 'notaRiwayat', data.take(100).toList());
+  }
+
+  void bukaRiwayat() {
+    showModalBottomSheet<void>(
+      context: context,
+      showDragHandle: true,
+      builder: (_) => StatefulBuilder(
+        builder: (lembar, segar) {
+          final data = bacaData(widget.prefs, 'notaRiwayat');
+          return SafeArea(
+            child: ListView(
+              padding: const EdgeInsets.fromLTRB(16, 0, 16, 16),
+              children: [
+                if (data.isEmpty) const Text('Belum ada nota'),
+                for (var i = 0; i < data.length; i++)
+                  ListTile(
+                    title: Text('No. ${data[i]['no']}  '
+                        '${rupiah(data[i]['total'] as int)}'),
+                    subtitle: Text(
+                        '${tanggalPanjang(DateTime.fromMillisecondsSinceEpoch(data[i]['t'] as int))}'
+                        '  ${data[i]['p']}'),
+                    onTap: () {
+                      Navigator.pop(lembar);
+                      bukaLama(data[i]);
+                    },
+                    trailing: IconButton(
+                      icon: const Icon(Icons.delete_outline_rounded),
+                      onPressed: () {
+                        data.removeAt(i);
+                        tulisData(widget.prefs, 'notaRiwayat', data);
+                        segar(() {});
+                      },
+                    ),
+                  ),
+              ],
+            ),
+          );
+        },
+      ),
+    );
+  }
+
+  /// Mengisi ulang form dengan nota lama lalu menampilkannya.
+  void bukaLama(Map<String, dynamic> r) {
+    setState(() {
+      pembeli.text = r['p'] as String;
+      bayar.text = r['u'] as String;
+      barang
+        ..clear()
+        ..addAll([
+          for (final b in (r['b'] as List).cast<List<dynamic>>())
+            _Barang(b[0] as String, b[1] as int, b[2] as int),
+        ]);
+    });
+    final nomor = r['no'] as int;
+    final tanggal = DateTime.fromMillisecondsSinceEpoch(r['t'] as int);
+    bukaPratinjau(context, 'nota-$nomor.pdf', () => susun(nomor, tanggal));
+  }
+
   Future<void> buat() async {
     if (barang.isEmpty) {
       pesanSingkat(context, 'Tambah minimal satu barang');
@@ -138,10 +212,12 @@ class _NotaState extends State<Nota> {
     await widget.prefs.setString('notaToko', toko.text);
     await widget.prefs.setString('notaAlamat', alamat.text);
     if (!mounted) return;
-    bukaPratinjau(context, 'nota-$nomor.pdf', () => susun(nomor));
+    final tanggal = DateTime.now();
+    catat(nomor, tanggal);
+    bukaPratinjau(context, 'nota-$nomor.pdf', () => susun(nomor, tanggal));
   }
 
-  Future<Uint8List> susun(int nomor) async {
+  Future<Uint8List> susun(int nomor, DateTime tanggal) async {
     final doc = pw.Document();
     final data = logo ?? widget.prefs.getString('logoSaya');
     final gambar = data == null ? null : pw.MemoryImage(base64Decode(data));
@@ -176,7 +252,7 @@ class _NotaState extends State<Nota> {
           if (alamat.text.isNotEmpty)
             pw.Center(child: pw.Text(alamat.text)),
           pw.Divider(),
-          baris('No. $nomor', tanggalPanjang(DateTime.now())),
+          baris('No. $nomor', tanggalPanjang(tanggal)),
           if (pembeli.text.isNotEmpty) pw.Text('Pembeli: ${pembeli.text}'),
           pw.SizedBox(height: 8),
           pw.TableHelper.fromTextArray(
@@ -230,7 +306,16 @@ class _NotaState extends State<Nota> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(title: const Text('Nota / Kwitansi')),
+      appBar: AppBar(
+        title: const Text('Nota'),
+        actions: [
+          IconButton(
+            tooltip: 'Riwayat nota',
+            icon: const Icon(Icons.history_rounded),
+            onPressed: bukaRiwayat,
+          ),
+        ],
+      ),
       body: SafeArea(
         child: ListView(
           padding: const EdgeInsets.all(20),

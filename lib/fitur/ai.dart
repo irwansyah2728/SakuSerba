@@ -6,6 +6,7 @@ import 'package:flutter/services.dart';
 import 'package:http/http.dart' as http;
 import 'package:shared_preferences/shared_preferences.dart';
 import '../layanan_ai.dart';
+import 'simpan.dart';
 
 class AsistenAi extends StatefulWidget {
   const AsistenAi({super.key, required this.prefs, this.awal = ''});
@@ -24,6 +25,87 @@ class _AsistenAiState extends State<AsistenAi> {
   final pesan = <Map<String, String>>[];
   bool menunggu = false;
   int? sisa;
+
+  @override
+  void initState() {
+    super.initState();
+    pesan.addAll(ubahBentuk(bacaData(widget.prefs, 'aiObrolan')));
+  }
+
+  List<Map<String, String>> ubahBentuk(List<dynamic> data) => [
+        for (final p in data)
+          {
+            'role': '${(p as Map)['role']}',
+            'content': '${p['content']}',
+          },
+      ];
+
+  void simpanObrolan() => tulisData(widget.prefs, 'aiObrolan',
+      [for (final p in pesan) Map<String, dynamic>.from(p)]);
+
+  /// Memindahkan obrolan sekarang ke riwayat (paling banyak 20).
+  void arsipkan() {
+    if (pesan.isEmpty) return;
+    final lama = bacaData(widget.prefs, 'aiRiwayat');
+    lama.insert(0, {'pesan': List.of(pesan)});
+    tulisData(widget.prefs, 'aiRiwayat', lama.take(20).toList());
+  }
+
+  void obrolanBaru() {
+    arsipkan();
+    setState(pesan.clear);
+    simpanObrolan();
+  }
+
+  void bukaRiwayat() {
+    showModalBottomSheet<void>(
+      context: context,
+      showDragHandle: true,
+      builder: (_) => StatefulBuilder(
+        builder: (lembar, segar) {
+          final data = bacaData(widget.prefs, 'aiRiwayat');
+          return SafeArea(
+            child: ListView(
+              padding: const EdgeInsets.fromLTRB(16, 0, 16, 16),
+              children: [
+                if (data.isEmpty) const Text('Belum ada riwayat obrolan'),
+                for (var i = 0; i < data.length; i++)
+                  ListTile(
+                    title: Text(
+                      ubahBentuk(data[i]['pesan'] as List).first['content']!,
+                      maxLines: 2,
+                      overflow: TextOverflow.ellipsis,
+                    ),
+                    onTap: () {
+                      final isi = ubahBentuk(data[i]['pesan'] as List);
+                      data.removeAt(i);
+                      tulisData(widget.prefs, 'aiRiwayat', data);
+                      arsipkan();
+                      Navigator.pop(lembar);
+                      setState(() {
+                        pesan
+                          ..clear()
+                          ..addAll(isi);
+                      });
+                      simpanObrolan();
+                      keBawah();
+                    },
+                    trailing: IconButton(
+                      icon: const Icon(Icons.delete_outline_rounded),
+                      onPressed: () {
+                        data.removeAt(i);
+                        tulisData(widget.prefs, 'aiRiwayat', data);
+                        segar(() {});
+                      },
+                    ),
+                  ),
+              ],
+            ),
+          );
+        },
+      ),
+    );
+  }
 
   static const contoh = {
     'Ringkas': 'Ringkas teks ini: ',
@@ -99,6 +181,7 @@ class _AsistenAiState extends State<AsistenAi> {
         if (r.statusCode == 200 && jawab is String) {
           pesan.add({'role': 'assistant', 'content': jawab});
           sisa = data['sisa'] as int?;
+          simpanObrolan();
         } else {
           gagal('${data['error'] ?? 'AI gagal menjawab.'}', teks);
         }
@@ -166,9 +249,14 @@ class _AsistenAiState extends State<AsistenAi> {
           if (sisa != null)
             Center(child: Text('Sisa $sisa')),
           IconButton(
-            tooltip: 'Hapus obrolan',
-            icon: const Icon(Icons.delete_outline_rounded),
-            onPressed: menunggu ? null : () => setState(pesan.clear),
+            tooltip: 'Obrolan baru',
+            icon: const Icon(Icons.add_comment_rounded),
+            onPressed: menunggu ? null : obrolanBaru,
+          ),
+          IconButton(
+            tooltip: 'Riwayat obrolan',
+            icon: const Icon(Icons.history_rounded),
+            onPressed: menunggu ? null : bukaRiwayat,
           ),
         ],
       ),

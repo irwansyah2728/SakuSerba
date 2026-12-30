@@ -9,7 +9,7 @@ class Draf {
     if (s != null) _awal = jsonDecode(s) as Map<String, dynamic>;
   }
   final SharedPreferences prefs;
-  final String kunci;
+  String kunci;
   Map<String, dynamic> _awal = {};
   final _isian = <String, TextEditingController>{};
 
@@ -23,6 +23,17 @@ class Draf {
   void simpan() {
     _awal = {..._awal, for (final e in _isian.entries) e.key: e.value.text};
     prefs.setString(kunci, jsonEncode(_awal));
+  }
+
+  /// Pindah ke draf lain. Isi draf sekarang disimpan dulu.
+  void ganti(String kunciBaru) {
+    simpan();
+    kunci = kunciBaru;
+    final s = prefs.getString(kunci);
+    _awal = s == null ? {} : jsonDecode(s) as Map<String, dynamic>;
+    for (final e in _isian.entries) {
+      e.value.text = _awal[e.key] as String? ?? '';
+    }
   }
 
   Widget isian(String nama, String label, {int baris = 1}) => Padding(

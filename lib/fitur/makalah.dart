@@ -20,7 +20,18 @@ class Makalah extends StatefulWidget {
 }
 
 class _MakalahState extends State<Makalah> {
-  late final draf = Draf(widget.prefs, 'makalah');
+  late int slot = widget.prefs.getInt('makalahSlot') ?? 0;
+  late final draf = Draf(widget.prefs, kunciSlot(slot));
+
+  String kunciSlot(int i) => i == 0 ? 'makalah' : 'makalah_$i';
+
+  void pindah(int i) {
+    setState(() {
+      draf.ganti(kunciSlot(i));
+      slot = i;
+    });
+    widget.prefs.setInt('makalahSlot', i);
+  }
   late String? logo = widget.prefs.getString('makalahLogo');
   String? sedang;
   int sampul = 0;
@@ -304,6 +315,19 @@ class _MakalahState extends State<Makalah> {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
+              Wrap(
+                spacing: 8,
+                children: [
+                  for (var i = 0; i < 3; i++)
+                    ChoiceChip(
+                      label: Text('Draf ${i + 1}'),
+                      selected: slot == i,
+                      onSelected:
+                          sedang != null ? null : (_) => pindah(i),
+                    ),
+                ],
+              ),
+              const SizedBox(height: 12),
               const Text('Desain sampul'),
               const SizedBox(height: 8),
               ChoiceChip(

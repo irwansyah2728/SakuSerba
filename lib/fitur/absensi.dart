@@ -5,6 +5,7 @@ import 'package:pdf/widgets.dart' as pw;
 import 'package:shared_preferences/shared_preferences.dart';
 import 'pratinjau.dart';
 import 'sertifikat.dart';
+import 'simpan.dart';
 
 class Absensi extends StatefulWidget {
   const Absensi({super.key, required this.prefs});
@@ -81,6 +82,108 @@ class _AbsensiState extends State<Absensi> {
     return doc.save();
   }
 
+  /// Satu catatan per tanggal dan kegiatan, yang lama ditimpa.
+  void simpanHariIni() {
+    final t = hari(DateTime.now());
+    final data = bacaData(widget.prefs, 'absenRekap')
+      ..removeWhere((r) => r['t'] == t && r['a'] == acara.text);
+    data.insert(0, {
+      't': t,
+      'a': acara.text,
+      'n': nama,
+      'h': hadir.toList(),
+    });
+    tulisData(widget.prefs, 'absenRekap', data);
+    setState(() {});
+    pesanSingkat(context, 'Absensi tanggal $t disimpan');
+  }
+
+  void daftarRekap() {
+    showModalBottomSheet<void>(
+      context: context,
+      showDragHandle: true,
+      builder: (_) => StatefulBuilder(
+        builder: (lembar, segar) {
+          final data = bacaData(widget.prefs, 'absenRekap');
+          return SafeArea(
+            child: ListView(
+              padding: const EdgeInsets.fromLTRB(16, 0, 16, 16),
+              children: [
+                if (data.isEmpty) const Text('Belum ada yang disimpan'),
+                for (var i = 0; i < data.length; i++)
+                  ListTile(
+                    title: Text('${data[i]['t']}  ${data[i]['a']}'),
+                    subtitle: Text(
+                        'Hadir ${(data[i]['h'] as List).length} dari '
+                        '${(data[i]['n'] as List).length}'),
+                    trailing: IconButton(
+                      icon: const Icon(Icons.delete_outline_rounded),
+                      onPressed: () {
+                        data.removeAt(i);
+                        tulisData(widget.prefs, 'absenRekap', data);
+                        segar(() {});
+                        setState(() {});
+                      },
+                    ),
+                  ),
+                if (data.isNotEmpty)
+                  FilledButton.icon(
+                    onPressed: () {
+                      Navigator.pop(lembar);
+                      bukaPratinjau(context, 'rekap-absensi.pdf', susunRekap);
+                    },
+                    icon: const Icon(Icons.picture_as_pdf_rounded),
+                    label: const Text('PDF rekap semua tanggal'),
+                  ),
+              ],
+            ),
+          );
+        },
+      ),
+    );
+  }
+
+  Future<Uint8List> susunRekap() async {
+    final data = bacaData(widget.prefs, 'absenRekap');
+    final ikut = <String, int>{};
+    final masuk = <String, int>{};
+    for (final r in data) {
+      final h = (r['h'] as List).cast<String>().toSet();
+      for (final n in (r['n'] as List).cast<String>()) {
+        ikut[n] = (ikut[n] ?? 0) + 1;
+        masuk[n] = (masuk[n] ?? 0) + (h.contains(n) ? 1 : 0);
+      }
+    }
+    final orang = ikut.keys.toList()..sort();
+    final doc = pw.Document();
+    doc.addPage(
+      pw.MultiPage(
+        pageFormat: PdfPageFormat.a4,
+        build: (_) => [
+          pw.Text('REKAP KEHADIRAN',
+              style:
+                  pw.TextStyle(fontSize: 18, fontWeight: pw.FontWeight.bold)),
+          pw.Text('${data.length} pertemuan'),
+          pw.SizedBox(height: 12),
+          pw.TableHelper.fromTextArray(
+            headers: ['No', 'Nama', 'Hadir', 'Dari', 'Persen'],
+            data: [
+              for (var i = 0; i < orang.length; i++)
+                [
+                  '${i + 1}',
+                  bersih(orang[i]),
+                  '${masuk[orang[i]]}',
+                  '${ikut[orang[i]]}',
+                  '${(masuk[orang[i]]! * 100 / ikut[orang[i]]!).round()}%',
+                ],
+            ],
+          ),
+        ],
+      ),
+    );
+    return doc.save();
+  }
+
   void sertifikat() {
     Navigator.push(
       context,
@@ -145,7 +248,19 @@ class _AbsensiState extends State<Absensi> {
                 ),
               ),
             const SizedBox(height: 12),
+            OutlinedButton.icon(
+              onPressed: daftarRekap,
+              icon: const Icon(Icons.calendar_month_rounded),
+              label: const Text('Rekap per tanggal'),
+            ),
+            const SizedBox(height: 8),
             if (nama.isNotEmpty) ...[
+              FilledButton.tonalIcon(
+                onPressed: simpanHariIni,
+                icon: const Icon(Icons.save_rounded),
+                label: const Text('Simpan absensi hari ini'),
+              ),
+              const SizedBox(height: 8),
               FilledButton.icon(
                 onPressed: () =>
                     bukaPratinjau(context, 'absensi.pdf', susun),
