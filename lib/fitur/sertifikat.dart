@@ -1,5 +1,6 @@
 import 'dart:convert';
 import 'dart:typed_data';
+import 'package:file_selector/file_selector.dart';
 import 'package:flutter/material.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:pdf/pdf.dart';
@@ -88,6 +89,29 @@ class _SertifikatState extends State<Sertifikat> {
     if (!mounted) return;
     setState(() => logo = [...logo, data]);
     widget.prefs.setStringList('sertLogo', logo);
+  }
+
+  /// File .txt (satu nama per baris) atau .csv (kolom pertama).
+  Future<void> imporNama() async {
+    try {
+      final file = await openFile();
+      if (file == null) return;
+      final csv = file.name.toLowerCase().endsWith('.csv');
+      final nama = [
+        for (var b in (await file.readAsString()).split('\n'))
+          if ((b = (csv ? b.split(RegExp('[;,\t]')).first : b)
+                  .replaceAll('"', '')
+                  .trim())
+              .isNotEmpty)
+            b,
+      ];
+      if (!mounted || nama.isEmpty) return;
+      setState(() => draf['nama'].text = nama.join('\n'));
+      draf.simpan();
+      pesanSingkat(context, '${nama.length} nama diambil');
+    } catch (_) {
+      if (mounted) pesanSingkat(context, 'File tidak bisa dibaca');
+    }
   }
 
   Future<void> buatTanda() async {
@@ -338,6 +362,11 @@ class _SertifikatState extends State<Sertifikat> {
               draf.isian('sub', 'Sub judul'),
               draf.isian('nama', 'Nama penerima (satu baris satu nama)',
                   baris: 3),
+              TextButton.icon(
+                onPressed: imporNama,
+                icon: const Icon(Icons.upload_file_rounded),
+                label: const Text('Ambil nama dari file (.txt / .csv)'),
+              ),
               draf.isian('ket', 'Keterangan (teks dalam "kutip" berwarna)',
                   baris: 3),
               draf.isian('tanggal', 'Tempat & tanggal (boleh kosong)'),

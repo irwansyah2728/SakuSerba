@@ -36,6 +36,11 @@ const menuAwal = [
   'jadwal',
   'belanja',
   'rutin',
+  'proposal',
+  'pkl',
+  'notulen',
+  'kwitansi',
+  'riwayat',
 ];
 
 class Setelan extends ChangeNotifier {

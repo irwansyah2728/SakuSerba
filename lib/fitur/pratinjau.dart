@@ -1,6 +1,7 @@
 import 'dart:typed_data';
 import 'package:flutter/material.dart';
 import 'package:printing/printing.dart';
+import 'riwayat.dart';
 
 /// Halaman pratinjau PDF, bisa dicetak atau dibagikan.
 void bukaPratinjau(
@@ -8,12 +9,25 @@ void bukaPratinjau(
   String namaFile,
   Future<Uint8List> Function() susun,
 ) {
+  // satu nama per pratinjau, supaya riwayat tidak dobel
+  final kini = DateTime.now();
+  String dua(int n) => n.toString().padLeft(2, '0');
+  final cap = '${kini.year}-${dua(kini.month)}-${dua(kini.day)}_'
+      '${dua(kini.hour)}${dua(kini.minute)}${dua(kini.second)}';
+  final simpanSebagai = namaFile.replaceFirst('.pdf', '_$cap.pdf');
   Navigator.push(
     context,
     MaterialPageRoute<void>(
       builder: (_) => Scaffold(
         appBar: AppBar(title: const Text('Pratinjau')),
-        body: PdfPreview(pdfFileName: namaFile, build: (_) => susun()),
+        body: PdfPreview(
+          pdfFileName: namaFile,
+          build: (_) async {
+            final isi = await susun();
+            await simpanRiwayat(simpanSebagai, isi);
+            return isi;
+          },
+        ),
       ),
     ),
   );

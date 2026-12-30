@@ -9,6 +9,7 @@ import 'desain.dart';
 import 'draf.dart';
 import 'pratinjau.dart';
 import 'tanda_tangan.dart';
+import 'word.dart';
 
 class _Jenis {
   const _Jenis(this.nama, this.isian, this.judul, this.susun);
@@ -89,6 +90,21 @@ final _jenis = [
           '${v[3]}.',
       'Terima kasih atas kesempatan dan bimbingan selama saya bekerja. Mohon '
           'maaf apabila ada kekurangan.',
+    ],
+  ),
+  _Jenis(
+    'Undangan rapat',
+    ['Ditujukan kepada', 'Hari / tanggal', 'Jam', 'Tempat', 'Agenda',
+      'Pengundang'],
+    'SURAT UNDANGAN RAPAT',
+    (v) => [
+      'Kepada Yth. ${v[0]}\ndi tempat',
+      'Dengan hormat,',
+      'Kami mengundang Bapak/Ibu/Saudara untuk hadir pada rapat:\n'
+          'Hari / tanggal: ${v[1]}\nJam: ${v[2]}\nTempat: ${v[3]}\n'
+          'Agenda: ${v[4]}',
+      'Demikian undangan ini kami sampaikan. Atas kehadirannya kami ucapkan '
+          'terima kasih.\n\nPengundang: ${v[5]}',
     ],
   ),
   _Jenis(
@@ -188,6 +204,23 @@ class _SuratState extends State<Surat> {
       MaterialPageRoute(builder: (_) => const TandaTangan()),
     );
     if (data != null && mounted) setState(() => tanda = data);
+  }
+
+  Future<void> word() async {
+    final j = _jenis[pilihan];
+    final nilai = [
+      for (var i = 0; i < j.isian.length; i++)
+        isian[i].text.trim().isEmpty ? '..........' : isian[i].text.trim(),
+    ];
+    final tempat = kota.text.trim().isEmpty ? '' : '${kota.text.trim()}, ';
+    await eksporWord('surat', [
+      judulWord(kop.teks('nama').toUpperCase()),
+      teksWord(kop.teks('alamat')),
+      judulWord(j.judul),
+      for (final p in j.susun(nilai)) teksWord(p),
+      kananWord('$tempat${tanggalPanjang(DateTime.now())}\n'
+          'Hormat saya,\n\n\n\n${nilai[0]}'),
+    ].join());
   }
 
   Future<Uint8List> susun() async {
@@ -350,6 +383,12 @@ class _SuratState extends State<Surat> {
               onPressed: () => bukaPratinjau(context, 'surat.pdf', susun),
               icon: const Icon(Icons.picture_as_pdf_rounded),
               label: const Text('Buat PDF'),
+            ),
+            const SizedBox(height: 8),
+            OutlinedButton.icon(
+              onPressed: word,
+              icon: const Icon(Icons.description_rounded),
+              label: const Text('Ekspor ke Word'),
             ),
           ],
         ),

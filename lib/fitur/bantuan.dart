@@ -31,6 +31,12 @@ const _cara = <String, String>{
   'kalkulator': 'Diskon, cicilan, konversi satuan, rata-rata dan IPK.',
   'jadwal': 'Susun jadwal pelajaran atau kuliah per hari.',
   'belanja': 'Catat belanjaan dan centang yang sudah dibeli.',
+  'proposal': 'Isi kegiatan dan anggaran (barang; jumlah; harga), lalu '
+      'Buat PDF atau ekspor ke Word.',
+  'pkl': 'Isi data PKL, daftar isi dan pengesahan dibuat otomatis.',
+  'notulen': 'Isi agenda, pembahasan, dan keputusan rapat.',
+  'kwitansi': 'Isi jumlah uang, terbilang dibuat otomatis.',
+  'riwayat': 'Semua PDF yang pernah dibuat. Ketuk untuk membuka.',
   'rutin': 'Alarm yang berulang tiap hari, misalnya minum air atau obat. '
       'Atur suaranya di Pengaturan.',
 };

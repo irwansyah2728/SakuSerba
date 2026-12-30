@@ -13,7 +13,10 @@ const _menu = [
   (
     'Dokumen',
     Icons.description_rounded,
-    ['sertifikat', 'surat', 'makalah', 'cv', 'kartu', 'scan', 'fotopdf', 'qr'],
+    [
+      'riwayat', 'sertifikat', 'surat', 'makalah', 'pkl', 'proposal', //
+      'notulen', 'kwitansi', 'cv', 'kartu', 'scan', 'fotopdf', 'qr',
+    ],
   ),
   (
     'Usaha',

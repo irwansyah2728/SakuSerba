@@ -9,6 +9,7 @@ import '../layanan_ai.dart';
 import 'desain.dart';
 import 'draf.dart';
 import 'pratinjau.dart';
+import 'word.dart';
 
 class Makalah extends StatefulWidget {
   const Makalah({super.key, required this.prefs});
@@ -94,7 +95,44 @@ class _MakalahState extends State<Makalah> {
     }
   }
 
+  /// Dua kali susun: yang pertama mencatat halaman untuk daftar isi.
   Future<Uint8List> susun() async {
+    final halaman = <String, int>{};
+    await buatDokumen(halaman);
+    return (await buatDokumen(halaman)).save();
+  }
+
+  Future<void> word() async {
+    String v(String k) => draf.teks(k);
+    await eksporWord('makalah', [
+      judulWord('MAKALAH'),
+      judulWord(v('judul').toUpperCase()),
+      judulWord('Disusun oleh: ${v('nama')}'),
+      judulWord('${v('kampus')} ${v('tahun')}'),
+      halamanBaruWord,
+      judulWord('BAB I PENDAHULUAN'),
+      subWord('1.1 Latar Belakang'),
+      teksWord(v('latar')),
+      subWord('1.2 Rumusan Masalah'),
+      teksWord(v('rumusan')),
+      subWord('1.3 Tujuan Penulisan'),
+      teksWord(v('tujuan')),
+      halamanBaruWord,
+      judulWord('BAB II PEMBAHASAN'),
+      teksWord(v('bahas')),
+      halamanBaruWord,
+      judulWord('BAB III PENUTUP'),
+      subWord('3.1 Kesimpulan'),
+      teksWord(v('simpul')),
+      subWord('3.2 Saran'),
+      teksWord(v('saran')),
+      halamanBaruWord,
+      judulWord('DAFTAR PUSTAKA'),
+      teksWord(v('pustaka')),
+    ].join());
+  }
+
+  Future<pw.Document> buatDokumen(Map<String, int> nomor) async {
     const cm = PdfPageFormat.cm;
     final doc = pw.Document(
       theme: pw.ThemeData.withFont(
@@ -102,7 +140,7 @@ class _MakalahState extends State<Makalah> {
         bold: pw.Font.timesBold(),
       ),
     );
-    final halaman = PdfPageFormat.a4.copyWith(
+    final format = PdfPageFormat.a4.copyWith(
       marginLeft: 4 * cm,
       marginTop: 4 * cm,
       marginRight: 3 * cm,
@@ -141,13 +179,20 @@ class _MakalahState extends State<Makalah> {
                   fontSize: 12, fontWeight: pw.FontWeight.bold)),
         );
 
-    void bab(List<pw.Widget> Function() anak) {
+    void bab(List<pw.Widget> Function() anak, [String? tanda]) {
       doc.addPage(
         pw.MultiPage(
-          pageFormat: halaman,
+          pageFormat: format,
           maxPages: 100,
           footer: (c) => pw.Center(child: pw.Text('${c.pageNumber}')),
-          build: (_) => anak(),
+          build: (_) => [
+            if (tanda != null)
+              pw.Builder(builder: (c) {
+                nomor[tanda] = c.pageNumber;
+                return pw.SizedBox();
+              }),
+            ...anak(),
+          ],
         ),
       );
     }
@@ -157,7 +202,7 @@ class _MakalahState extends State<Makalah> {
     doc.addPage(
       pw.Page(
         pageTheme: pw.PageTheme(
-          pageFormat: halaman,
+          pageFormat: format,
           buildBackground: latar == null ? null : (_) => latarPenuh(latar),
         ),
         build: (_) => pw.SizedBox(
@@ -199,7 +244,7 @@ class _MakalahState extends State<Makalah> {
             alignment: pw.Alignment.centerRight,
             child: pw.Text('Penulis'),
           ),
-        ]);
+        ], 'Kata Pengantar');
 
     bab(() => [
           judulBab('DAFTAR ISI', ''),
@@ -217,7 +262,12 @@ class _MakalahState extends State<Makalah> {
           ])
             pw.Padding(
               padding: const pw.EdgeInsets.only(bottom: 8),
-              child: pw.Text(d, style: biasa),
+              child: pw.Row(
+                children: [
+                  pw.Expanded(child: pw.Text(d, style: biasa)),
+                  pw.Text('${nomor[d] ?? ''}', style: biasa),
+                ],
+              ),
             ),
         ]);
 
@@ -229,17 +279,19 @@ class _MakalahState extends State<Makalah> {
           ...isi(v('rumusan')),
           sub('1.3 Tujuan Penulisan'),
           ...isi(v('tujuan')),
-        ]);
-    bab(() => [judulBab('BAB II', 'PEMBAHASAN'), ...isi(v('bahas'))]);
+        ], 'BAB I Pendahuluan');
+    bab(() => [judulBab('BAB II', 'PEMBAHASAN'), ...isi(v('bahas'))],
+        'BAB II Pembahasan');
     bab(() => [
           judulBab('BAB III', 'PENUTUP'),
           sub('3.1 Kesimpulan'),
           ...isi(v('simpul')),
           sub('3.2 Saran'),
           ...isi(v('saran')),
-        ]);
-    bab(() => [judulBab('DAFTAR PUSTAKA', ''), ...isi(v('pustaka'))]);
-    return doc.save();
+        ], 'BAB III Penutup');
+    bab(() => [judulBab('DAFTAR PUSTAKA', ''), ...isi(v('pustaka'))],
+        'Daftar Pustaka');
+    return doc;
   }
 
   @override
@@ -313,6 +365,12 @@ class _MakalahState extends State<Makalah> {
                 },
                 icon: const Icon(Icons.picture_as_pdf_rounded),
                 label: const Text('Buat PDF'),
+              ),
+              const SizedBox(height: 8),
+              OutlinedButton.icon(
+                onPressed: word,
+                icon: const Icon(Icons.description_rounded),
+                label: const Text('Ekspor ke Word'),
               ),
             ],
           ),

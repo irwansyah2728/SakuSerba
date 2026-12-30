@@ -1,6 +1,7 @@
 Yang baru:
-- Catatan, tugas, jadwal, keuangan, dan utang bisa diubah
-- Tombol Urungkan setelah menghapus
-- Keuangan: kategori, filter bulan, rekap PDF
-- Surat tambahan dan terbilang di nota
-- Laporan crash dan warna ikon baru
+- Proposal, Laporan PKL, Notulen, Kwitansi, undangan rapat
+- Riwayat dokumen
+- Daftar isi makalah bernomor halaman
+- Ekspor ke Word
+- Ambil nama sertifikat dari file
+- Tahan template untuk melihat besar

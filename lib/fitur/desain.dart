@@ -66,12 +66,25 @@ class PilihTemplate extends StatelessWidget {
     return SingleChildScrollView(
       scrollDirection: Axis.horizontal,
       child: Row(
+        crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           for (var i = 0; i < daftar.length; i++)
             Padding(
               padding: const EdgeInsets.only(right: 10),
               child: GestureDetector(
                 onTap: () => ubah(i),
+                onLongPress: () => showDialog<void>(
+                  context: context,
+                  builder: (dialog) => Dialog(
+                    child: GestureDetector(
+                      onTap: () => Navigator.pop(dialog),
+                      child: InteractiveViewer(
+                        child:
+                            Image.asset('assets/tpl/${daftar[i].$1}.jpg'),
+                      ),
+                    ),
+                  ),
+                ),
                 child: Column(
                   children: [
                     Container(

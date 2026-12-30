@@ -5,6 +5,8 @@ import 'belanja.dart';
 import 'jadwal.dart';
 import 'kalkulator.dart';
 import 'absensi.dart';
+import 'dokumen.dart';
+import 'riwayat.dart';
 import 'kartu.dart';
 import 'cv.dart';
 import 'makalah.dart';
@@ -170,6 +172,36 @@ final daftarFitur = <String, Fitur>{
     'Minum air dan obat',
     Icons.alarm_rounded,
     (s) => Rutin(prefs: s.prefs),
+  ),
+  'proposal': Fitur(
+    'Proposal',
+    'Kegiatan dan anggaran',
+    Icons.assignment_rounded,
+    (s) => BuatDokumen(prefs: s.prefs, jenis: JenisDokumen.proposal),
+  ),
+  'pkl': Fitur(
+    'Laporan PKL',
+    'Sampul sampai penutup',
+    Icons.school_rounded,
+    (s) => BuatDokumen(prefs: s.prefs, jenis: JenisDokumen.pkl),
+  ),
+  'notulen': Fitur(
+    'Notulen',
+    'Catatan rapat',
+    Icons.groups_3_rounded,
+    (s) => BuatDokumen(prefs: s.prefs, jenis: JenisDokumen.notulen),
+  ),
+  'kwitansi': Fitur(
+    'Kwitansi',
+    'Otomatis terbilang',
+    Icons.request_quote_rounded,
+    (s) => BuatDokumen(prefs: s.prefs, jenis: JenisDokumen.kwitansi),
+  ),
+  'riwayat': Fitur(
+    'Riwayat Dokumen',
+    'PDF yang pernah dibuat',
+    Icons.folder_copy_rounded,
+    (_) => const RiwayatDokumen(),
   ),
 };
 
