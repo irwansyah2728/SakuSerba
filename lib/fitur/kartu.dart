@@ -292,6 +292,7 @@ class _KartuUndanganState extends State<KartuUndangan> {
                     pesanSingkat(context, 'Isi nama dulu');
                     return;
                   }
+                  draf.selesai();
                   bukaPratinjau(
                     context,
                     undangan ? 'undangan.pdf' : 'kartu-nama.pdf',

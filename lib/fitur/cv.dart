@@ -277,6 +277,7 @@ class _BuatCvState extends State<BuatCv> {
                 ],
               ),
               const SizedBox(height: 14),
+              draf.tombol(() => setState(() {})),
               draf.isian('nama', 'Nama lengkap'),
               draf.isian('ttl', 'Tempat, tanggal lahir'),
               draf.isian('alamat', 'Alamat'),
@@ -298,6 +299,7 @@ class _BuatCvState extends State<BuatCv> {
                     pesanSingkat(context, 'Isi nama dulu');
                     return;
                   }
+                  draf.selesai();
                   bukaPratinjau(context, 'cv.pdf', susun);
                 },
                 icon: const Icon(Icons.picture_as_pdf_rounded),

@@ -423,6 +423,7 @@ class _BuatDokumenState extends State<BuatDokumen> {
   }
 
   Future<void> word() async {
+    draf.selesai();
     final isi = StringBuffer(judulWord(widget.jenis.judul.toUpperCase()));
     if (widget.jenis == JenisDokumen.notulen ||
         widget.jenis == JenisDokumen.kwitansi) {
@@ -465,11 +466,13 @@ class _BuatDokumenState extends State<BuatDokumen> {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
+              draf.tombol(() => setState(() {})),
               for (final k in widget.jenis.kolom)
                 draf.isian(k.$1, k.$2, baris: k.$3),
               FilledButton.icon(
                 onPressed: () {
                   if (!siap()) return;
+                  draf.selesai();
                   bukaPratinjau(
                     context,
                     '${widget.jenis.name}.pdf',

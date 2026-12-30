@@ -107,7 +107,7 @@ class _SertifikatState extends State<Sertifikat> {
       ];
       if (!mounted || nama.isEmpty) return;
       setState(() => draf['nama'].text = nama.join('\n'));
-      draf.simpan();
+      draf.diubah();
       pesanSingkat(context, '${nama.length} nama diambil');
     } catch (_) {
       if (mounted) pesanSingkat(context, 'File tidak bisa dibaca');
@@ -357,6 +357,11 @@ class _SertifikatState extends State<Sertifikat> {
                 },
               ),
               const SizedBox(height: 16),
+              draf.tombol(() => setState(() {
+                    for (final e in contoh.entries) {
+                      if (draf[e.key].text.isEmpty) draf[e.key].text = e.value;
+                    }
+                  })),
               draf.isian('nomor', 'Nomor sertifikat (boleh kosong)'),
               draf.isian('judul', 'Judul'),
               draf.isian('sub', 'Sub judul'),
@@ -415,6 +420,7 @@ class _SertifikatState extends State<Sertifikat> {
                     pesanSingkat(context, 'Isi minimal satu nama');
                     return;
                   }
+                  draf.selesai();
                   bukaPratinjau(context, 'sertifikat.pdf', susun);
                   rayakan(context);
                 },

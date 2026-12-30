@@ -98,7 +98,7 @@ class _MakalahState extends State<Makalah> {
       );
       if (!mounted) return;
       draf[kunci].text = jawab;
-      draf.simpan();
+      draf.diubah();
     } catch (e) {
       if (mounted) pesanSingkat(context, '$e');
     } finally {
@@ -114,6 +114,7 @@ class _MakalahState extends State<Makalah> {
   }
 
   Future<void> word() async {
+    draf.selesai();
     String v(String k) => draf.teks(k);
     await eksporWord('makalah', [
       judulWord('MAKALAH'),
@@ -328,6 +329,7 @@ class _MakalahState extends State<Makalah> {
                 ],
               ),
               const SizedBox(height: 12),
+              draf.tombol(() => setState(() {})),
               const Text('Desain sampul'),
               const SizedBox(height: 8),
               ChoiceChip(
@@ -385,6 +387,7 @@ class _MakalahState extends State<Makalah> {
                     pesanSingkat(context, 'Isi judul makalah dulu');
                     return;
                   }
+                  draf.selesai();
                   bukaPratinjau(context, 'makalah.pdf', susun);
                 },
                 icon: const Icon(Icons.picture_as_pdf_rounded),

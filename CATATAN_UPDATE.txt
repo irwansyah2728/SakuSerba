@@ -1,9 +1,3 @@
 Yang baru:
-- Kalkulator biasa dan zakat
-- Patungan beda per orang, kirim ke WhatsApp
-- QR WiFi dan kontak, riwayat scan
-- Foto ke PDF bisa diurutkan dan diperkecil
-- Kalender habit dan rekap absensi per tanggal
-- Catatan berjudul, berwarna, bisa disematkan
-- Riwayat nota dan obrolan AI
-- Draf ganda makalah dan surat
+- Form otomatis kosong setelah PDF atau Word dibuat dan halaman dibuka lagi
+- Tombol Kosongkan dan Kembalikan isian lama
